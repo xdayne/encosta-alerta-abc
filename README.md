@@ -1,0 +1,106 @@
+# Encosta Alerta ABC
+
+Painel e bot que cruzam a **chuva acumulada nas últimas 72 horas** e a **prevista para as próximas 24** com as **áreas de risco de deslizamento** do ABC Paulista, e avisam por Telegram quando o nível de uma área sobe. Junto, um mural de **boatos checados** para combater vídeos antigos de enchente que circulam como se fossem de hoje.
+
+Roda de graça no GitHub Actions, de hora em hora, e publica um site estático no GitHub Pages.
+
+![Painel com áreas por nível de risco e boatos checados](docs/painel.png)
+
+> Não substitui os alertas oficiais. Cadastre seu CEP enviando SMS para **40199**. Emergência: Defesa Civil **199**, Bombeiros **193**.
+
+## Por que existe
+
+- O Grande ABC tem **368 áreas** com risco alto ou muito alto de deslizamento, **55 delas em São Bernardo do Campo**. Em 15/09/2026, um deslizamento na Vila São José matou um catador ([Diário do Grande ABC, out/2026](https://www.dgabc.com.br/Noticia/4350519/levantamento-aponta-368-areas-com-risco-alto-ou-muito-alto-no-grande-abc)).
+- Mauá teve 16 dias seguidos de chuva em setembro de 2026, e São Bernardo ainda elabora o seu Plano Municipal de Redução de Riscos ([DGABC, nov/2026](https://www.dgabc.com.br/Noticia/4368372/kit-de-72-horas-quais-riscos-justificam-preparacao-no-grande-abc)).
+- Pesquisa do Cemaden mostra que vídeos antigos de enchente circulam como atuais e que defesas civis checam boatos em grupos de WhatsApp improvisados ([Cemaden, ago/2026](https://www.gov.br/cemaden/pt-br/pesquisa-identifica-desafios-para-lidar-com-tripla-crise-de-extremos-clima-desigualdade-social-e-desinformacao)).
+
+O SMS 40199 avisa por CEP. Aqui o aviso é **por área de risco** e **explica o porquê**: "Choveu 130 mm nas últimas 72 h; previsão de 19 mm nas próximas 24 h."
+
+## Níveis
+
+| Nível | Quando | O que fazer |
+| --- | --- | --- |
+| Normal | Abaixo dos limiares | Nada especial |
+| Observação | 30 mm em 72 h, ou 30 mm previstos em 24 h | Acompanhar a previsão e conferir o kit de 72 horas |
+| Atenção | 80 mm em 72 h, ou chuva acumulada + prevista passando de 120 mm | Observar rachaduras, portas emperrando, árvores inclinando, água barrenta no barranco |
+| Alerta | 120 mm em 72 h | Estar pronto para sair |
+| Alerta máximo | Alerta e mais 40 mm previstos em 24 h | Ir para um lugar seguro |
+
+Os limiares de Atenção (80 mm) e Alerta (120 mm) em 72 h são os propostos para o planalto paulista (São José dos Campos) em [Mendes et al., 2020, Revista do Departamento de Geografia da USP](https://revistas.usp.br/rdg/pt_BR/article/download/165390/166516/457600). **São valores iniciais**: cada área pode ter os seus no GeoJSON, e o ideal é calibrá-los com a Defesa Civil local e o histórico de ocorrências.
+
+## Avisos
+
+O Telegram recebe mensagem só quando o nível **sobe para Atenção ou mais**, e quando **volta ao Normal** depois disso. Nada de spam a cada hora.
+
+```
+[ALERTA] Jardim Santo André / Núcleo Cruzado (Santo André)
+O nível subiu de Normal para Alerta.
+Choveu 130 mm nas últimas 72 h; previsão de 19 mm nas próximas 24 h. Passou de 120 mm em 72 h.
+
+Esteja pronto para sair. Deixe documentos, remédios e o kit de 72 horas à mão.
+Se a Defesa Civil orientar, saia sem demora. Emergência: 199 ou 193.
+```
+
+## Dados
+
+### Áreas de risco: `dados/areas.geojson`
+
+GeoJSON com pontos ou polígonos. Propriedades: `id`, `nome`, `cidade`, `grau` (R1 a R4) e, opcionalmente, `limiares` próprios.
+
+> **Os pontos incluídos são exemplos**, com coordenadas aproximadas de bairros citados na imprensa. Para uso real, substitua pelos polígonos oficiais dos Planos Municipais de Redução de Riscos de cada cidade.
+
+### Boatos: `dados/boatos.yml`
+
+```yaml
+- data: 2026-12-09
+  titulo: "Vídeo de enchente na Av. Kennedy circulando hoje"
+  veredito: antigo        # falso | verdadeiro | enganoso | antigo
+  explicacao: "O vídeo é de fevereiro de 2023."
+  fonte: "https://link-da-defesa-civil"   # obrigatória
+```
+
+Quem mantém o painel edita o arquivo pelo próprio GitHub, e a próxima atualização publica.
+
+### Chuva
+
+[Open-Meteo](https://open-meteo.com/): gratuito, sem chave, com histórico e previsão por hora. Uma única chamada busca todos os pontos. Os pluviômetros do Cemaden são mais precisos para o observado, mas não têm API pública documentada; integrá-los está nos próximos passos.
+
+## Como usar
+
+1. Faça um fork.
+2. Edite `dados/areas.geojson` e `dados/boatos.yml`.
+3. (Opcional) Crie um bot com o @BotFather e cadastre os segredos `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` em Settings → Secrets and variables → Actions.
+4. Ative o GitHub Pages em Settings → Pages → Source: GitHub Actions.
+5. Rode o workflow **Atualizar painel**. Depois ele roda sozinho de hora em hora.
+
+No seu computador:
+
+```bash
+pip install -e ".[dev]"
+encosta --sem-envio          # gera site/ e mostra os avisos
+pytest -q
+```
+
+## Estrutura
+
+```
+src/encosta/
+  areas.py     leitura do GeoJSON (pontos e polígonos)
+  chuva.py     Open-Meteo: acumulado 72 h e previsão 24 h
+  risco.py     níveis, limiares e orientações
+  boatos.py    mural de boatos checados (exige fonte)
+  painel.py    site estático com mapa (Leaflet + OpenStreetMap)
+  cli.py       orquestra, guarda níveis e avisa só mudanças
+```
+
+## Próximos passos
+
+- [ ] Pluviômetros do Cemaden para a chuva observada.
+- [ ] Polígonos oficiais dos PMRR das 7 cidades.
+- [ ] Inscrição por área no bot (`/area vila-sao-jose`).
+- [ ] Pontos de apoio e rotas de saída no mapa.
+- [ ] Calibrar limiares com o histórico de ocorrências da Defesa Civil.
+
+## Licença
+
+MIT

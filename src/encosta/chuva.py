@@ -1,0 +1,67 @@
+"""Chuva observada e prevista por ponto, via Open-Meteo (gratuito, sem chave)."""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+import httpx
+
+URL = "https://api.open-meteo.com/v1/forecast"
+
+
+class ErroChuva(RuntimeError):
+    pass
+
+
+@dataclass
+class Serie:
+    horas: list[datetime]
+    mm: list[float]
+
+    def soma(self, inicio: datetime, fim: datetime) -> float:
+        return round(sum(v for h, v in zip(self.horas, self.mm, strict=True) if inicio <= h < fim), 1)
+
+    def acumulado(self, agora: datetime, horas: int = 72) -> float:
+        return self.soma(agora - timedelta(hours=horas), agora)
+
+    def previsto(self, agora: datetime, horas: int = 24) -> float:
+        return self.soma(agora, agora + timedelta(hours=horas))
+
+
+def _serie(bloco: dict) -> Serie:
+    h = bloco["hourly"]
+    return Serie([datetime.fromisoformat(t) for t in h["time"]], [float(v or 0) for v in h["precipitation"]])
+
+
+def buscar(
+    pontos: list[tuple[float, float]], cliente: httpx.Client | None = None, tentativas: int = 3
+) -> list[Serie]:
+    """Uma chamada para todos os pontos. Horários no fuso de São Paulo, sem informação de fuso."""
+    if not pontos:
+        return []
+    http = cliente or httpx.Client(timeout=30)
+    params = {
+        "latitude": ",".join(f"{p[0]:.4f}" for p in pontos),
+        "longitude": ",".join(f"{p[1]:.4f}" for p in pontos),
+        "hourly": "precipitation",
+        "past_days": 3,
+        "forecast_days": 2,
+        "timezone": "America/Sao_Paulo",
+    }
+    erro = ""
+    for t in range(tentativas):
+        try:
+            r = http.get(URL, params=params)
+            if r.status_code == 200:
+                corpo = r.json()
+                blocos = corpo if isinstance(corpo, list) else [corpo]
+                if len(blocos) != len(pontos):
+                    raise ErroChuva(f"Esperava {len(pontos)} séries e recebi {len(blocos)}.")
+                return [_serie(b) for b in blocos]
+            erro = f"HTTP {r.status_code}"
+        except httpx.HTTPError as e:
+            erro = str(e)
+        time.sleep(2 * (t + 1))
+    raise ErroChuva(f"Não foi possível obter a chuva: {erro}")

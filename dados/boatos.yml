@@ -1,0 +1,7 @@
+# Boatos checados. A Defesa Civil (ou quem mantém o painel) adiciona itens aqui; o painel atualiza sozinho.
+# veredito: falso | verdadeiro | enganoso | antigo. A fonte oficial é obrigatória.
+- data: 2026-12-09
+  titulo: "EXEMPLO: vídeo de enchente na Av. Kennedy circulando hoje"
+  veredito: antigo
+  explicacao: "Exemplo de formato. Use para vídeos de anos anteriores compartilhados como se fossem de hoje."
+  fonte: "https://www.gov.br/cemaden/pt-br/pesquisa-identifica-desafios-para-lidar-com-tripla-crise-de-extremos-clima-desigualdade-social-e-desinformacao"

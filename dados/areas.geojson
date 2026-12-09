@@ -1,0 +1,14 @@
+{
+  "type": "FeatureCollection",
+  "_aviso": "EXEMPLO. Pontos aproximados de bairros com histórico de deslizamento citados na imprensa. Substitua pelos polígonos oficiais dos Planos Municipais de Redução de Riscos (PMRR).",
+  "features": [
+    {"type": "Feature", "properties": {"id": "sbc-vila-sao-jose", "nome": "Vila São José (exemplo)", "cidade": "São Bernardo do Campo", "grau": "R4"},
+     "geometry": {"type": "Point", "coordinates": [-46.5650, -23.7050]}},
+    {"type": "Feature", "properties": {"id": "sbc-montanhao", "nome": "Montanhão (exemplo)", "cidade": "São Bernardo do Campo", "grau": "R3"},
+     "geometry": {"type": "Point", "coordinates": [-46.5180, -23.7280]}},
+    {"type": "Feature", "properties": {"id": "sa-jardim-santo-andre", "nome": "Jardim Santo André / Núcleo Cruzado (exemplo)", "cidade": "Santo André", "grau": "R4"},
+     "geometry": {"type": "Point", "coordinates": [-46.4850, -23.6900]}},
+    {"type": "Feature", "properties": {"id": "maua-jardim-zaira", "nome": "Jardim Zaíra (exemplo)", "cidade": "Mauá", "grau": "R3", "limiares": {"atencao": 70}},
+     "geometry": {"type": "Point", "coordinates": [-46.4270, -23.6830]}}
+  ]
+}
