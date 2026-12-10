@@ -21,3 +21,29 @@ def test_mapa_svg_escapa_nomes():
 
 def test_mapa_svg_vazio():
     assert mapa_svg([]) == ""
+
+
+def test_feed_atom_so_traz_atencao_ou_mais_e_e_xml_valido():
+    from datetime import datetime
+    from xml.etree import ElementTree as ET
+
+    from encosta.painel import feed_atom
+
+    dados = [
+        {
+            "id": "a",
+            "nome": "Vila & Cia",
+            "cidade": "SBC",
+            "nivel": "Alerta",
+            "valor": 3,
+            "motivo": "Chuva forte.",
+        },
+        {"id": "b", "nome": "Calma", "cidade": "SA", "nivel": "Observação", "valor": 1, "motivo": "Garoa."},
+    ]
+    xml = feed_atom(dados, datetime(2026, 12, 10, 15, 0))
+    raiz = ET.fromstring(xml)
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    titulos = [e.findtext("a:title", namespaces=ns) for e in raiz.findall("a:entry", ns)]
+    assert titulos == ["[ALERTA] Vila & Cia (SBC)"]
+    assert raiz.findtext("a:updated", namespaces=ns) == "2026-12-10T15:00:00-03:00"
+    assert ET.fromstring(feed_atom(dados[1:], datetime(2026, 12, 10))).findall("a:entry", ns) == []

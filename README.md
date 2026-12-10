@@ -34,6 +34,8 @@ Os limiares de Atenção (80 mm) e Alerta (120 mm) em 72 h são os propostos par
 
 O Telegram recebe mensagem só quando o nível **sobe para Atenção ou mais**, e quando **volta ao Normal** depois disso. Nada de spam a cada hora.
 
+O painel também publica `alertas.xml` (feed Atom com as áreas em Atenção ou mais), para quem prefere seguir por leitor de RSS, e `dados.json` com todas as áreas, para rádios comunitárias, escolas e sites da prefeitura reaproveitarem.
+
 ```
 [ALERTA] Jardim Santo André / Núcleo Cruzado (Santo André)
 O nível subiu de Normal para Alerta.

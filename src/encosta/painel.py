@@ -9,7 +9,9 @@ from pathlib import Path
 
 from .areas import Area
 from .boatos import VEREDITOS, Boato
-from .risco import ORIENTACOES, Avaliacao
+from .risco import ORIENTACOES, Avaliacao, Nivel
+
+ORIENTACOES_POR_VALOR = {int(n): ORIENTACOES[n] for n in Nivel}
 
 
 def mapa_svg(dados: list[dict], largura: int = 860, altura: int = 420) -> str:
@@ -52,6 +54,30 @@ def mapa_svg(dados: list[dict], largura: int = 860, altura: int = 420) -> str:
     )
 
 
+def feed_atom(dados: list[dict], agora: datetime, minimo: int = 2) -> str:
+    """Feed Atom com as áreas em Atenção ou mais, para seguir por leitor de RSS ou embutir em sites."""
+    quando = agora.strftime("%Y-%m-%dT%H:%M:%S-03:00")
+    entradas = []
+    for d in dados:
+        if d["valor"] < minimo:
+            continue
+        uid = f"tag:encosta-alerta-abc,2026:{d['id']}:{d['valor']}:{agora:%Y-%m-%d}"
+        resumo = f"{d['motivo']} {ORIENTACOES_POR_VALOR[d['valor']]}"
+        entradas.append(
+            f"<entry><id>{escape(uid)}</id>"
+            f"<title>[{escape(d['nivel'].upper())}] {escape(d['nome'])} ({escape(d['cidade'])})</title>"
+            f"<updated>{quando}</updated><summary>{escape(resumo)}</summary></entry>"
+        )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-BR">'
+        "<id>tag:encosta-alerta-abc,2026:alertas</id>"
+        "<title>Encosta Alerta ABC: áreas em Atenção ou mais</title>"
+        f"<updated>{quando}</updated><author><name>Encosta Alerta ABC</name></author>"
+        '<link rel="self" href="alertas.xml"/>' + "".join(entradas) + "</feed>\n"
+    )
+
+
 def montar(
     areas: list[Area], avaliacoes: dict[str, Avaliacao], boatos: list[Boato], agora: datetime, destino: Path
 ) -> None:
@@ -74,6 +100,7 @@ def montar(
         for a in areas
     ]
     dados.sort(key=lambda d: (-d["valor"], d["cidade"], d["nome"]))
+    (destino / "alertas.xml").write_text(feed_atom(dados, agora), encoding="utf-8")
     (destino / "dados.json").write_text(
         json.dumps({"atualizado": agora.isoformat(), "areas": dados}, ensure_ascii=False), encoding="utf-8"
     )
@@ -94,6 +121,7 @@ def montar(
     html = f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Encosta Alerta ABC</title>
+<link rel="alternate" type="application/atom+xml" title="Alertas" href="alertas.xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body{{font-family:system-ui,sans-serif;margin:0;color:#111}} header,main{{max-width:900px;margin:0 auto;padding:12px 16px}}
