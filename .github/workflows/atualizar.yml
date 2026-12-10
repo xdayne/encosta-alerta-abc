@@ -33,6 +33,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         # Só publica com o GitHub Pages ativado (Settings > Pages > Source: GitHub Actions)
         continue-on-error: true
