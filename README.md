@@ -36,6 +36,8 @@ O Telegram recebe mensagem só quando o nível **sobe para Atenção ou mais**, 
 
 O painel também publica `alertas.xml` (feed Atom com as áreas em Atenção ou mais), para quem prefere seguir por leitor de RSS, e `dados.json` com todas as áreas, para rádios comunitárias, escolas e sites da prefeitura reaproveitarem.
 
+**Página de cada bairro** (`area/<id>.html`): nível em letras grandes, o que fazer agora, chuva das últimas 72 horas e prevista, um feed só daquele bairro (`alertas-<id>.xml`) e um **cartaz com QR Code** para imprimir e colar no posto de saúde, na escola ou na associação de moradores. Quem escaneia cai direto no seu bairro, sem cadastro e sem deixar telefone. O endereço público vai em `PAINEL_URL`.
+
 ```
 [ALERTA] Jardim Santo André / Núcleo Cruzado (Santo André)
 O nível subiu de Normal para Alerta.
@@ -101,6 +103,7 @@ src/encosta/
 
 - [ ] Pluviômetros do Cemaden para a chuva observada.
 - [ ] Polígonos oficiais dos PMRR das 7 cidades.
+- [x] Acompanhar um bairro só (página e feed por área, com cartaz e QR Code).
 - [ ] Inscrição por área no bot (`/area vila-sao-jose`).
 - [ ] Pontos de apoio e rotas de saída no mapa.
 - [ ] Calibrar limiares com o histórico de ocorrências da Defesa Civil.

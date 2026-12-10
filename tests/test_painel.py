@@ -47,3 +47,36 @@ def test_feed_atom_so_traz_atencao_ou_mais_e_e_xml_valido():
     assert titulos == ["[ALERTA] Vila & Cia (SBC)"]
     assert raiz.findtext("a:updated", namespaces=ns) == "2026-12-10T15:00:00-03:00"
     assert ET.fromstring(feed_atom(dados[1:], datetime(2026, 12, 10))).findall("a:entry", ns) == []
+
+
+def _dado(id_="sbc-vila-sao-jose", valor=3):
+    return {
+        "id": id_,
+        "nome": "Vila São José",
+        "cidade": "São Bernardo do Campo",
+        "nivel": "Alerta",
+        "valor": valor,
+        "cor": "#d32f2f",
+        "motivo": "Chuva forte.",
+        "acumulado_72h": 98.4,
+        "previsto_24h": 40.0,
+    }
+
+
+def test_pagina_do_bairro_com_orientacao_feed_e_qr():
+    from datetime import datetime
+
+    from encosta.painel import pagina_area
+
+    html = pagina_area(_dado(), datetime(2026, 12, 10, 15), "https://exemplo.org/encosta/")
+    assert "Esteja pronto para sair" in html
+    assert "98 mm" in html and "40 mm" in html
+    assert "alertas-sbc-vila-sao-jose.xml" in html
+    assert "<svg" in html and "https://exemplo.org/encosta/area/sbc-vila-sao-jose.html" in html
+    assert "<svg" not in pagina_area(_dado(), datetime(2026, 12, 10, 15))  # sem URL pública, sem QR
+
+
+def test_slug_seguro_para_nome_de_arquivo():
+    from encosta.painel import _slug
+
+    assert _slug("../SBC Vila/x") == "sbc-vila-x"

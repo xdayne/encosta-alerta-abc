@@ -5,7 +5,7 @@ description = "Aviso de risco de deslizamento por área no ABC Paulista, com che
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-dependencies = ["httpx>=0.27", "pyyaml>=6"]
+dependencies = ["httpx>=0.27", "pyyaml>=6", "segno>=1.6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

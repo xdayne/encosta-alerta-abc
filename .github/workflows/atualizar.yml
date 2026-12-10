@@ -20,6 +20,7 @@ jobs:
       - run: pip install .
       - name: Avaliar risco e gerar painel
         env:
+          PAINEL_URL: https://xdayne.github.io/encosta-alerta-abc
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: encosta --areas dados/areas.geojson --boatos dados/boatos.yml --saida site --estado estado/niveis.json

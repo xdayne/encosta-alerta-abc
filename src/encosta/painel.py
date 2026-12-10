@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import io
 import json
+import os
+import re
 from datetime import datetime
 from html import escape
 from pathlib import Path
@@ -54,7 +57,13 @@ def mapa_svg(dados: list[dict], largura: int = 860, altura: int = 420) -> str:
     )
 
 
-def feed_atom(dados: list[dict], agora: datetime, minimo: int = 2) -> str:
+def feed_atom(
+    dados: list[dict],
+    agora: datetime,
+    minimo: int = 2,
+    titulo: str = "áreas em Atenção ou mais",
+    arquivo: str = "alertas.xml",
+) -> str:
     """Feed Atom com as áreas em Atenção ou mais, para seguir por leitor de RSS ou embutir em sites."""
     quando = agora.strftime("%Y-%m-%dT%H:%M:%S-03:00")
     entradas = []
@@ -71,11 +80,61 @@ def feed_atom(dados: list[dict], agora: datetime, minimo: int = 2) -> str:
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pt-BR">'
-        "<id>tag:encosta-alerta-abc,2026:alertas</id>"
-        "<title>Encosta Alerta ABC: áreas em Atenção ou mais</title>"
+        f"<id>tag:encosta-alerta-abc,2026:{escape(arquivo)}</id>"
+        f"<title>Encosta Alerta ABC: {escape(titulo)}</title>"
         f"<updated>{quando}</updated><author><name>Encosta Alerta ABC</name></author>"
-        '<link rel="self" href="alertas.xml"/>' + "".join(entradas) + "</feed>\n"
+        f'<link rel="self" href="{escape(arquivo)}"/>' + "".join(entradas) + "</feed>\n"
     )
+
+
+def _slug(id_: str) -> str:
+    return re.sub(r"[^a-z0-9-]+", "-", id_.lower()).strip("-") or "area"
+
+
+def qr_svg(url: str) -> str:
+    import segno
+
+    saida = io.BytesIO()
+    segno.make(url, error="m").save(saida, kind="svg", scale=8, border=4, xmldecl=False, svgns=True)
+    return saida.getvalue().decode("utf-8")
+
+
+def pagina_area(d: dict, agora: datetime, url_base: str = "") -> str:
+    """Página de um bairro: nível, o que fazer, chuva, feed próprio e cartaz com QR Code para imprimir."""
+    slug = _slug(d["id"])
+    url = f"{url_base.rstrip('/')}/area/{slug}.html" if url_base else ""
+    cartaz = (
+        f'<section class="cartaz"><h2>Cartaz para o bairro</h2>'
+        f"<p>Imprima e cole no posto de saúde, na escola ou na associação de moradores.</p>"
+        f'<div role="img" aria-label="QR Code para esta página">{qr_svg(url)}</div>'
+        f"<p>{escape(url)}</p></section>"
+        if url
+        else ""
+    )
+    return f"""<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(d["nome"])} ({escape(d["cidade"])}) · Encosta Alerta ABC</title>
+<link rel="alternate" type="application/atom+xml" title="Alertas de {escape(d["nome"])}" href="../alertas-{slug}.xml">
+<style>
+body{{font-family:system-ui,sans-serif;margin:0;color:#111;font-size:18px;line-height:1.5}}
+main{{max-width:640px;margin:0 auto;padding:16px}} .nivel{{font-size:2rem;font-weight:800;margin:4px 0;
+padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};background:#f6f7f8}}
+.orientacao{{background:#fff4d6;padding:12px;border-radius:8px;font-weight:600}} a{{color:#0b4fb3}}
+.cartaz{{text-align:center;margin-top:24px;border-top:2px dashed #999;padding-top:12px}} .cartaz svg{{width:min(300px,80vw);height:auto}}
+@media print{{.nao-imprimir{{display:none}}}}
+</style></head><body><main>
+<p class="nao-imprimir"><a href="../index.html">← Todas as áreas</a></p>
+<h1>{escape(d["nome"])} <small>({escape(d["cidade"])})</small></h1>
+<p class="nivel" aria-live="polite">{escape(d["nivel"])}</p>
+<p class="orientacao">{escape(ORIENTACOES_POR_VALOR[d["valor"]])}</p>
+<p>{escape(d["motivo"])}</p>
+<p>Chuva nas últimas 72 horas: <strong>{d["acumulado_72h"]:.0f} mm</strong> · prevista para as próximas 24 horas:
+<strong>{d["previsto_24h"]:.0f} mm</strong>.</p>
+<p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: Defesa Civil 199, Bombeiros 193.
+Alertas oficiais por SMS: envie seu CEP para 40199.</p>
+<p class="nao-imprimir">Siga só este bairro num leitor de RSS: <a href="../alertas-{slug}.xml">alertas-{slug}.xml</a></p>
+{cartaz}
+</main></body></html>"""
 
 
 def montar(
@@ -101,12 +160,24 @@ def montar(
     ]
     dados.sort(key=lambda d: (-d["valor"], d["cidade"], d["nome"]))
     (destino / "alertas.xml").write_text(feed_atom(dados, agora), encoding="utf-8")
+    url_base = os.environ.get("PAINEL_URL", "")
+    (destino / "area").mkdir(exist_ok=True)
+    for d in dados:
+        slug = _slug(d["id"])
+        (destino / "area" / f"{slug}.html").write_text(pagina_area(d, agora, url_base), encoding="utf-8")
+        (destino / f"alertas-{slug}.xml").write_text(
+            feed_atom(
+                [d], agora, minimo=1, titulo=f"{d['nome']} ({d['cidade']})", arquivo=f"alertas-{slug}.xml"
+            ),
+            encoding="utf-8",
+        )
     (destino / "dados.json").write_text(
         json.dumps({"atualizado": agora.isoformat(), "areas": dados}, ensure_ascii=False), encoding="utf-8"
     )
 
     linhas = "".join(
-        f'<li style="border-left:8px solid {d["cor"]}"><strong>{escape(d["nome"])}</strong> · {escape(d["cidade"])}'
+        f'<li style="border-left:8px solid {d["cor"]}"><a href="area/{_slug(d["id"])}.html">'
+        f"<strong>{escape(d['nome'])}</strong></a> · {escape(d['cidade'])}"
         f'<br><span class="nivel">{d["nivel"]}</span> · {escape(d["motivo"])}</li>'
         for d in dados
     )
