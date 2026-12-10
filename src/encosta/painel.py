@@ -12,6 +12,46 @@ from .boatos import VEREDITOS, Boato
 from .risco import ORIENTACOES, Avaliacao
 
 
+def mapa_svg(dados: list[dict], largura: int = 860, altura: int = 420) -> str:
+    """Mapa simples em SVG, gerado no servidor. Aparece se o mapa interativo não carregar
+    (sem internet, bloqueio de rede ou navegador antigo)."""
+    if not dados:
+        return ""
+    lats = [d["lat"] for d in dados]
+    lons = [d["lon"] for d in dados]
+    margem = 0.01
+    lat0, lat1 = min(lats) - margem, max(lats) + margem
+    lon0, lon1 = min(lons) - margem, max(lons) + margem
+    pad = 40
+
+    def xy(lat: float, lon: float) -> tuple[float, float]:
+        x = pad + (lon - lon0) / (lon1 - lon0) * (largura - 2 * pad)
+        y = pad + (lat1 - lat) / (lat1 - lat0) * (altura - 2 * pad)
+        return round(x, 1), round(y, 1)
+
+    pontos = []
+    for d in dados:
+        x, y = xy(d["lat"], d["lon"])
+        pontos.append(
+            f"<g><title>{escape(d['nome'])}: {escape(d['nivel'])}</title>"
+            f'<circle cx="{x}" cy="{y}" r="14" fill="{escape(d["cor"])}" fill-opacity=".75" stroke="#222"/>'
+            + (
+                f'<text x="{x - 18}" y="{y + 5}" font-size="14" text-anchor="end">'
+                if x > largura * 0.6
+                else f'<text x="{x + 18}" y="{y + 5}" font-size="14">'
+            )
+            + f"{escape(d['nome'])}</text></g>"
+        )
+    return (
+        f'<svg class="mapa-simples" viewBox="0 0 {largura} {altura}" role="img" '
+        f'aria-label="Mapa simplificado das áreas monitoradas, coloridas pelo nível de risco">'
+        f'<rect width="100%" height="100%" fill="#eef3f0"/>'
+        f'<text x="{largura - 10}" y="22" font-size="13" text-anchor="end">N ↑</text>'
+        + "".join(pontos)
+        + "</svg>"
+    )
+
+
 def montar(
     areas: list[Area], avaliacoes: dict[str, Avaliacao], boatos: list[Boato], agora: datetime, destino: Path
 ) -> None:
@@ -57,7 +97,7 @@ def montar(
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body{{font-family:system-ui,sans-serif;margin:0;color:#111}} header,main{{max-width:900px;margin:0 auto;padding:12px 16px}}
-h1{{margin:8px 0 0}} #mapa{{height:420px;border-radius:10px}} ul{{list-style:none;padding:0}}
+h1{{margin:8px 0 0}} #mapa{{height:420px;border-radius:10px;overflow:hidden}} .mapa-simples{{width:100%;height:100%}} ul{{list-style:none;padding:0}}
 li{{padding:10px 12px;margin:8px 0;background:#f6f7f8;border-radius:8px}} .nivel{{font-weight:700}}
 .orientacao{{background:#fff4d6;padding:12px;border-radius:8px;font-weight:600}}
 .v{{font-weight:800;padding:2px 6px;border-radius:4px;color:#fff}} .falso,.enganoso,.antigo{{background:#b71c1c}}
@@ -68,19 +108,21 @@ li{{padding:10px 12px;margin:8px 0;background:#f6f7f8;border-radius:8px}} .nivel
 para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
-<div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco"></div>
+<div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>
 <h2>Áreas monitoradas</h2><ul>{linhas}</ul>
 <h2>Boatos checados</h2><ul>{lista_boatos or "<li>Nenhum boato registrado.</li>"}</ul>
 </main>
 <footer>Chuva: Open-Meteo. Limiares iniciais: Mendes et al. (2020), USP. Código aberto.</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-fetch("dados.json").then(r=>r.json()).then(d=>{{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}})[c]);
+if(window.L)fetch("dados.json").then(r=>r.json()).then(d=>{{
+ document.getElementById("mapa").innerHTML="";
  const m=L.map("mapa");L.tileLayer("https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png",{{attribution:"© OpenStreetMap"}}).addTo(m);
  const g=L.featureGroup();
  d.areas.forEach(a=>{{const opt={{color:a.cor,fillColor:a.cor,fillOpacity:.45,weight:2}};
   const camada=a.geometria&&a.geometria.type!=="Point"?L.geoJSON(a.geometria,{{style:opt}}):L.circleMarker([a.lat,a.lon],{{...opt,radius:12}});
-  camada.bindPopup(`<b>${{a.nome}}</b><br>${{a.nivel}}<br>${{a.motivo}}`).addTo(g);}});
+  camada.bindPopup(`<b>${{esc(a.nome)}}</b><br>${{esc(a.nivel)}}<br>${{esc(a.motivo)}}`).addTo(g);}});
  g.addTo(m);m.fitBounds(g.getBounds().pad(0.2));}});
 </script></body></html>"""
     (destino / "index.html").write_text(html, encoding="utf-8")

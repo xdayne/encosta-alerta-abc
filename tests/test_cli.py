@@ -74,6 +74,7 @@ def test_fluxo_completo_avisa_so_quando_sobe(tmp_path, monkeypatch, chamadas):
 
     painel = (tmp_path / "site/index.html").read_text()
     assert "Jardim Santo André" in painel and "Boatos checados" in painel
+    assert '<svg class="mapa-simples"' in painel
     dados = json.loads((tmp_path / "site/dados.json").read_text())
     assert dados["areas"][0]["nivel"] == "Alerta"  # mais grave primeiro
 

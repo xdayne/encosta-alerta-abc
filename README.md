@@ -89,7 +89,7 @@ src/encosta/
   chuva.py     Open-Meteo: acumulado 72 h e previsão 24 h
   risco.py     níveis, limiares e orientações
   boatos.py    mural de boatos checados (exige fonte)
-  painel.py    site estático com mapa (Leaflet + OpenStreetMap)
+  painel.py    site estático com mapa (Leaflet + OpenStreetMap) e mapa simplificado em SVG quando o interativo não carrega
   cli.py       orquestra, guarda níveis e avisa só mudanças
 ```
 
