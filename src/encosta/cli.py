@@ -40,6 +40,29 @@ def mudancas(
     return msgs
 
 
+MAX_HISTORICO = 20
+
+
+def atualizar_historico(
+    historico: dict[str, list[dict]],
+    avaliacoes: dict[str, Avaliacao],
+    anterior: dict[str, int],
+    agora: datetime,
+) -> dict[str, list[dict]]:
+    """Guarda só as mudanças de nível de cada área (as últimas 20), não a leitura de toda hora."""
+    novo = {k: list(v) for k, v in historico.items()}
+    for area_id, av in avaliacoes.items():
+        nivel = int(av.nivel)
+        if area_id in anterior and anterior[area_id] == nivel:
+            continue
+        lista = novo.setdefault(area_id, [])
+        if lista and lista[-1]["nivel"] == nivel:
+            continue
+        lista.append({"quando": agora.isoformat(timespec="minutes"), "nivel": nivel, "motivo": av.motivo})
+        novo[area_id] = lista[-MAX_HISTORICO:]
+    return novo
+
+
 def executar(
     args: argparse.Namespace, cliente: httpx.Client | None = None, agora: datetime | None = None
 ) -> int:
@@ -59,11 +82,16 @@ def executar(
     anterior = json.loads(caminho_estado.read_text()) if caminho_estado.exists() else {}
     msgs = mudancas(lista, avaliacoes, anterior)
 
-    montar(lista, avaliacoes, boatos, agora, Path(args.saida))
+    caminho_hist = caminho_estado.parent / "historico.json"
+    historico = json.loads(caminho_hist.read_text()) if caminho_hist.exists() else {}
+    historico = atualizar_historico(historico, avaliacoes, anterior, agora)
+
+    montar(lista, avaliacoes, boatos, agora, Path(args.saida), historico)
     caminho_estado.parent.mkdir(parents=True, exist_ok=True)
     caminho_estado.write_text(
         json.dumps({k: int(v.nivel) for k, v in avaliacoes.items()}, indent=0, sort_keys=True)
     )
+    caminho_hist.write_text(json.dumps(historico, ensure_ascii=False, indent=0, sort_keys=True))
 
     for m in msgs:
         print(m, end="\n\n")

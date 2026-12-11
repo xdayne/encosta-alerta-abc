@@ -80,6 +80,8 @@ def test_fluxo_completo_avisa_so_quando_sobe(tmp_path, monkeypatch, chamadas):
     paginas = sorted(p.name for p in (tmp_path / "site/area").glob("*.html"))
     assert paginas and all(f'href="area/{p}"' in painel for p in paginas)
     assert all((tmp_path / f"site/alertas-{p[:-5]}.xml").exists() for p in paginas)
+    historico = json.loads((tmp_path / "historico.json").read_text())
+    assert historico and all(len(v) == 1 for v in historico.values())
     dados = json.loads((tmp_path / "site/dados.json").read_text())
     assert dados["areas"][0]["nivel"] == "Alerta"  # mais grave primeiro
 

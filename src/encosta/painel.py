@@ -99,7 +99,21 @@ def qr_svg(url: str) -> str:
     return saida.getvalue().decode("utf-8")
 
 
-def pagina_area(d: dict, agora: datetime, url_base: str = "") -> str:
+ROTULOS = ["Normal", "Observação", "Atenção", "Alerta", "Alerta máximo"]
+
+
+def _historico_html(eventos: list[dict]) -> str:
+    if not eventos:
+        return ""
+    itens = "".join(
+        f'<li><time datetime="{escape(e["quando"])}">{datetime.fromisoformat(e["quando"]).strftime("%d/%m %H:%M")}</time>'
+        f" · <strong>{ROTULOS[e['nivel']]}</strong> · {escape(e.get('motivo', ''))}</li>"
+        for e in reversed(eventos[-10:])
+    )
+    return f'<section class="nao-imprimir"><h2>Últimas mudanças de nível</h2><ul class="historico">{itens}</ul></section>'
+
+
+def pagina_area(d: dict, agora: datetime, url_base: str = "", eventos: list[dict] | None = None) -> str:
     """Página de um bairro: nível, o que fazer, chuva, feed próprio e cartaz com QR Code para imprimir."""
     slug = _slug(d["id"])
     url = f"{url_base.rstrip('/')}/area/{slug}.html" if url_base else ""
@@ -121,6 +135,7 @@ main{{max-width:640px;margin:0 auto;padding:16px}} .nivel{{font-size:2rem;font-w
 padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};background:#f6f7f8}}
 .orientacao{{background:#fff4d6;padding:12px;border-radius:8px;font-weight:600}} a{{color:#0b4fb3}}
 .cartaz{{text-align:center;margin-top:24px;border-top:2px dashed #999;padding-top:12px}} .cartaz svg{{width:min(300px,80vw);height:auto}}
+.historico{{list-style:none;padding:0}} .historico li{{padding:6px 0;border-top:1px solid #ddd}}
 @media print{{.nao-imprimir{{display:none}}}}
 </style></head><body><main>
 <p class="nao-imprimir"><a href="../index.html">← Todas as áreas</a></p>
@@ -132,13 +147,19 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <strong>{d["previsto_24h"]:.0f} mm</strong>.</p>
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: Defesa Civil 199, Bombeiros 193.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
+{_historico_html(eventos or [])}
 <p class="nao-imprimir">Siga só este bairro num leitor de RSS: <a href="../alertas-{slug}.xml">alertas-{slug}.xml</a></p>
 {cartaz}
 </main></body></html>"""
 
 
 def montar(
-    areas: list[Area], avaliacoes: dict[str, Avaliacao], boatos: list[Boato], agora: datetime, destino: Path
+    areas: list[Area],
+    avaliacoes: dict[str, Avaliacao],
+    boatos: list[Boato],
+    agora: datetime,
+    destino: Path,
+    historico: dict[str, list[dict]] | None = None,
 ) -> None:
     destino.mkdir(parents=True, exist_ok=True)
     dados = [
@@ -164,7 +185,9 @@ def montar(
     (destino / "area").mkdir(exist_ok=True)
     for d in dados:
         slug = _slug(d["id"])
-        (destino / "area" / f"{slug}.html").write_text(pagina_area(d, agora, url_base), encoding="utf-8")
+        (destino / "area" / f"{slug}.html").write_text(
+            pagina_area(d, agora, url_base, (historico or {}).get(d["id"])), encoding="utf-8"
+        )
         (destino / f"alertas-{slug}.xml").write_text(
             feed_atom(
                 [d], agora, minimo=1, titulo=f"{d['nome']} ({d['cidade']})", arquivo=f"alertas-{slug}.xml"

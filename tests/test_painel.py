@@ -80,3 +80,27 @@ def test_slug_seguro_para_nome_de_arquivo():
     from encosta.painel import _slug
 
     assert _slug("../SBC Vila/x") == "sbc-vila-x"
+
+
+def test_historico_guarda_so_mudancas_e_aparece_na_pagina():
+    from datetime import datetime
+
+    from encosta.cli import MAX_HISTORICO, atualizar_historico
+    from encosta.painel import pagina_area
+    from encosta.risco import Avaliacao, Nivel
+
+    def av(n):
+        return {"a": Avaliacao(nivel=Nivel(n), acumulado_72h=0, previsto_24h=0, motivo=f"motivo {n}")}
+
+    h = atualizar_historico({}, av(0), {}, datetime(2026, 12, 1, 8))
+    assert h["a"][0]["nivel"] == 0  # primeira leitura entra
+    h = atualizar_historico(h, av(0), {"a": 0}, datetime(2026, 12, 1, 9))
+    assert len(h["a"]) == 1  # sem mudança, nada novo
+    h = atualizar_historico(h, av(3), {"a": 0}, datetime(2026, 12, 1, 10))
+    assert [e["nivel"] for e in h["a"]] == [0, 3]
+    for i in range(30):
+        h = atualizar_historico(h, av(i % 2 + 1), {"a": (i + 1) % 2 + 1}, datetime(2026, 12, 2, i % 24))
+    assert len(h["a"]) == MAX_HISTORICO
+
+    html = pagina_area(_dado(), datetime(2026, 12, 10, 15), "", h["a"])
+    assert "Últimas mudanças de nível" in html and html.count("<li>") == 10
