@@ -77,6 +77,7 @@ def test_fluxo_completo_avisa_so_quando_sobe(tmp_path, monkeypatch, chamadas):
     assert '<svg class="mapa-simples"' in painel
     assert (tmp_path / "site/alertas.xml").read_text().startswith("<?xml")
     assert "alertas.xml" in painel
+    assert (tmp_path / "site/kit.html").exists() and 'href="kit.html"' in painel
     paginas = sorted(p.name for p in (tmp_path / "site/area").glob("*.html"))
     assert paginas and all(f'href="area/{p}"' in painel for p in paginas)
     assert all((tmp_path / f"site/alertas-{p[:-5]}.xml").exists() for p in paginas)

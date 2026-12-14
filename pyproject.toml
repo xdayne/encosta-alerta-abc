@@ -33,3 +33,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/encosta/painel.py" = ["E501"]
+"src/encosta/kit.py" = ["E501"]

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .areas import Area
 from .boatos import VEREDITOS, Boato
+from .kit import pagina_kit
 from .risco import ORIENTACOES, Avaliacao, Nivel
 
 ORIENTACOES_POR_VALOR = {int(n): ORIENTACOES[n] for n in Nivel}
@@ -181,6 +182,7 @@ def montar(
     ]
     dados.sort(key=lambda d: (-d["valor"], d["cidade"], d["nome"]))
     (destino / "alertas.xml").write_text(feed_atom(dados, agora), encoding="utf-8")
+    (destino / "kit.html").write_text(pagina_kit(), encoding="utf-8")
     url_base = os.environ.get("PAINEL_URL", "")
     (destino / "area").mkdir(exist_ok=True)
     for d in dados:
@@ -230,6 +232,7 @@ li{{padding:10px 12px;margin:8px 0;background:#f6f7f8;border-radius:8px}} .nivel
 para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
+<p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.</p>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>
 <h2>Áreas monitoradas</h2><ul>{linhas}</ul>
 <h2>Boatos checados</h2><ul>{lista_boatos or "<li>Nenhum boato registrado.</li>"}</ul>

@@ -34,6 +34,8 @@ Os limiares de Atenção (80 mm) e Alerta (120 mm) em 72 h são os propostos par
 
 O Telegram recebe mensagem só quando o nível **sobe para Atenção ou mais**, e quando **volta ao Normal** depois disso. Nada de spam a cada hora.
 
+O painel também tem a página **Kit de 72 horas** (`kit.html`): a lista da mochila de emergência para marcar o que já está pronto, salva só no celular e com versão para imprimir.
+
 O painel também publica `alertas.xml` (feed Atom com as áreas em Atenção ou mais), para quem prefere seguir por leitor de RSS, e `dados.json` com todas as áreas, para rádios comunitárias, escolas e sites da prefeitura reaproveitarem.
 
 **Página de cada bairro** (`area/<id>.html`): nível em letras grandes, o que fazer agora, chuva das últimas 72 horas e prevista, as últimas mudanças de nível (guardadas em `estado/historico.json`, só quando o nível muda), um feed só daquele bairro (`alertas-<id>.xml`) e um **cartaz com QR Code** para imprimir e colar no posto de saúde, na escola ou na associação de moradores. Quem escaneia cai direto no seu bairro, sem cadastro e sem deixar telefone. O endereço público vai em `PAINEL_URL`.
