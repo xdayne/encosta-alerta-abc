@@ -154,6 +154,42 @@ Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 </main></body></html>"""
 
 
+SW_JS = """// Funciona sem internet: guarda a última versão de cada página visitada.
+// Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
+const CACHE = "encosta-v1";
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html"])));
+  self.skipWaiting();
+});
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request)
+      .then((r) => {
+        const copia = r.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copia));
+        return r;
+      })
+      .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html")))
+  );
+});
+"""
+
+
+def registrar_sw(caminho_sw: str) -> str:
+    """Trecho que liga o modo sem internet e avisa quando a página veio da cópia guardada."""
+    return (
+        "<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('" + caminho_sw + "');"
+        "addEventListener('load',()=>{if(!navigator.onLine){const p=document.createElement('p');"
+        "p.className='offline';p.setAttribute('role','status');"
+        "p.textContent='Sem internet: mostrando a última atualização guardada neste celular.';"
+        "document.body.prepend(p);}});</script>"
+        "<style>.offline{background:#1b1f24;color:#fff;margin:0;padding:8px 16px;font-weight:700}</style>"
+    )
+
+
 def montar(
     areas: list[Area],
     avaliacoes: dict[str, Avaliacao],
@@ -182,13 +218,19 @@ def montar(
     ]
     dados.sort(key=lambda d: (-d["valor"], d["cidade"], d["nome"]))
     (destino / "alertas.xml").write_text(feed_atom(dados, agora), encoding="utf-8")
-    (destino / "kit.html").write_text(pagina_kit(), encoding="utf-8")
+    (destino / "kit.html").write_text(
+        pagina_kit().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
+    )
+    (destino / "sw.js").write_text(SW_JS, encoding="utf-8")
     url_base = os.environ.get("PAINEL_URL", "")
     (destino / "area").mkdir(exist_ok=True)
     for d in dados:
         slug = _slug(d["id"])
         (destino / "area" / f"{slug}.html").write_text(
-            pagina_area(d, agora, url_base, (historico or {}).get(d["id"])), encoding="utf-8"
+            pagina_area(d, agora, url_base, (historico or {}).get(d["id"])).replace(
+                "</body>", registrar_sw("../sw.js") + "</body>"
+            ),
+            encoding="utf-8",
         )
         (destino / f"alertas-{slug}.xml").write_text(
             feed_atom(
@@ -249,5 +291,5 @@ if(window.L)fetch("dados.json").then(r=>r.json()).then(d=>{{
   const camada=a.geometria&&a.geometria.type!=="Point"?L.geoJSON(a.geometria,{{style:opt}}):L.circleMarker([a.lat,a.lon],{{...opt,radius:12}});
   camada.bindPopup(`<b>${{esc(a.nome)}}</b><br>${{esc(a.nivel)}}<br>${{esc(a.motivo)}}`).addTo(g);}});
  g.addTo(m);m.fitBounds(g.getBounds().pad(0.2));}});
-</script></body></html>"""
+</script>{registrar_sw("sw.js")}</body></html>"""
     (destino / "index.html").write_text(html, encoding="utf-8")
