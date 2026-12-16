@@ -104,3 +104,21 @@ def test_historico_guarda_so_mudancas_e_aparece_na_pagina():
 
     html = pagina_area(_dado(), datetime(2026, 12, 10, 15), "", h["a"])
     assert "Últimas mudanças de nível" in html and html.count("<li>") == 10
+
+
+def test_mensagem_e_link_do_whatsapp():
+    from datetime import datetime
+    from urllib.parse import unquote
+
+    from encosta.painel import link_whatsapp, mensagem_whatsapp, pagina_area
+
+    agora = datetime(2026, 12, 16, 15, 30)
+    msg = mensagem_whatsapp(_dado(), agora, "https://exemplo.org/area/x.html")
+    assert "Vila São José (São Bernardo do Campo) está em *Alerta*" in msg
+    assert "98 mm" in msg and "16/12 às 15:30" in msg and "199" in msg
+    assert msg.endswith("Acompanhe: https://exemplo.org/area/x.html")
+    link = link_whatsapp(msg)
+    assert link.startswith("https://wa.me/?text=") and " " not in link
+    assert unquote(link.removeprefix("https://wa.me/?text=")) == msg
+    assert "Mandar no WhatsApp" in pagina_area(_dado(), agora)
+    assert "Mandar no WhatsApp" not in pagina_area(_dado(valor=0), agora)  # nível normal: sem botão

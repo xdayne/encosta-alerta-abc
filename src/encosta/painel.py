@@ -9,6 +9,7 @@ import re
 from datetime import datetime
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from .areas import Area
 from .boatos import VEREDITOS, Boato
@@ -114,6 +115,24 @@ def _historico_html(eventos: list[dict]) -> str:
     return f'<section class="nao-imprimir"><h2>Últimas mudanças de nível</h2><ul class="historico">{itens}</ul></section>'
 
 
+def mensagem_whatsapp(d: dict, agora: datetime, url: str = "") -> str:
+    """Texto curto para encaminhar no grupo do bairro (WhatsApp, SMS), com o que fazer e onde ver mais."""
+    linhas = [
+        f"Encosta Alerta ABC: {d['nome']} ({d['cidade']}) está em *{d['nivel']}*.",
+        ORIENTACOES_POR_VALOR[d["valor"]],
+        f"Chuva em 72h: {d['acumulado_72h']:.0f} mm. Prevista para 24h: {d['previsto_24h']:.0f} mm.",
+        f"Atualizado em {agora.strftime('%d/%m às %H:%M')}. Defesa Civil: 199. Bombeiros: 193.",
+    ]
+    if url:
+        linhas.append(f"Acompanhe: {url}")
+    return "\n".join(linhas)
+
+
+def link_whatsapp(texto: str) -> str:
+    """Link oficial de compartilhamento: abre o WhatsApp e deixa a pessoa escolher o contato ou grupo."""
+    return "https://wa.me/?text=" + quote(texto, safe="")
+
+
 def pagina_area(d: dict, agora: datetime, url_base: str = "", eventos: list[dict] | None = None) -> str:
     """Página de um bairro: nível, o que fazer, chuva, feed próprio e cartaz com QR Code para imprimir."""
     slug = _slug(d["id"])
@@ -126,6 +145,16 @@ def pagina_area(d: dict, agora: datetime, url_base: str = "", eventos: list[dict
         if url
         else ""
     )
+    mensagem = mensagem_whatsapp(d, agora, url)
+    compartilhar = (
+        f'<section class="nao-imprimir compartilhar"><h2>Avisar os vizinhos</h2>'
+        f'<p><a class="botao-wpp" href="{escape(link_whatsapp(mensagem))}" rel="noopener" target="_blank">'
+        f"Mandar no WhatsApp</a></p>"
+        f"<details><summary>Ver a mensagem (para copiar em SMS ou outro app)</summary>"
+        f"<pre>{escape(mensagem)}</pre></details></section>"
+        if d["valor"] >= 1
+        else ""
+    )
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(d["nome"])} ({escape(d["cidade"])}) · Encosta Alerta ABC</title>
@@ -136,6 +165,8 @@ main{{max-width:640px;margin:0 auto;padding:16px}} .nivel{{font-size:2rem;font-w
 padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};background:#f6f7f8}}
 .orientacao{{background:#fff4d6;padding:12px;border-radius:8px;font-weight:600}} a{{color:#0b4fb3}}
 .cartaz{{text-align:center;margin-top:24px;border-top:2px dashed #999;padding-top:12px}} .cartaz svg{{width:min(300px,80vw);height:auto}}
+.botao-wpp{{display:inline-block;background:#0b6b3a;color:#fff;font-weight:700;padding:12px 18px;border-radius:8px;text-decoration:none}}
+.compartilhar pre{{white-space:pre-wrap;background:#f6f7f8;padding:10px;border-radius:8px;font:inherit}}
 .historico{{list-style:none;padding:0}} .historico li{{padding:6px 0;border-top:1px solid #ddd}}
 @media print{{.nao-imprimir{{display:none}}}}
 </style></head><body><main>
@@ -148,6 +179,7 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <strong>{d["previsto_24h"]:.0f} mm</strong>.</p>
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: Defesa Civil 199, Bombeiros 193.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
+{compartilhar}
 {_historico_html(eventos or [])}
 <p class="nao-imprimir">Siga só este bairro num leitor de RSS: <a href="../alertas-{slug}.xml">alertas-{slug}.xml</a></p>
 {cartaz}
