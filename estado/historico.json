@@ -19,6 +19,11 @@
 "motivo": "Choveu 12 mm nas últimas 72 h; previsão de 24 mm nas próximas 24 h.",
 "nivel": 0,
 "quando": "2026-12-16T05:00"
+},
+{
+"motivo": "Choveu 14 mm nas últimas 72 h; previsão de 30 mm nas próximas 24 h.",
+"nivel": 1,
+"quando": "2026-12-16T13:00"
 }
 ],
 "sa-jardim-santo-andre": [
