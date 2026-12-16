@@ -90,6 +90,11 @@
 "motivo": "Choveu 17 mm nas últimas 72 h; previsão de 22 mm nas próximas 24 h.",
 "nivel": 0,
 "quando": "2026-12-16T05:00"
+},
+{
+"motivo": "Choveu 43 mm nas últimas 72 h; previsão de 18 mm nas próximas 24 h.",
+"nivel": 1,
+"quando": "2026-12-16T17:00"
 }
 ]
 }
