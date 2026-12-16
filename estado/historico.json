@@ -31,6 +31,11 @@
 "motivo": "Choveu 18 mm nas últimas 72 h; previsão de 28 mm nas próximas 24 h.",
 "nivel": 0,
 "quando": "2026-12-16T05:00"
+},
+{
+"motivo": "Choveu 19 mm nas últimas 72 h; previsão de 37 mm nas próximas 24 h.",
+"nivel": 1,
+"quando": "2026-12-16T10:00"
 }
 ],
 "sbc-montanhao": [
@@ -43,6 +48,11 @@
 "motivo": "Choveu 18 mm nas últimas 72 h; previsão de 28 mm nas próximas 24 h.",
 "nivel": 0,
 "quando": "2026-12-16T05:00"
+},
+{
+"motivo": "Choveu 19 mm nas últimas 72 h; previsão de 37 mm nas próximas 24 h.",
+"nivel": 1,
+"quando": "2026-12-16T10:00"
 }
 ],
 "sbc-vila-sao-jose": [
