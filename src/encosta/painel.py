@@ -210,6 +210,57 @@ self.addEventListener("fetch", (e) => {
 """
 
 
+DIAS_SEMANA = [
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
+    "sábado",
+    "domingo",
+]
+MESES = [
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+]  # fmt: skip
+
+
+def _hora_falada(agora: datetime) -> str:
+    h = agora.hour
+    return f"{h} hora{'s' if h != 1 else ''}" + (f" e {agora.minute}" if agora.minute else "")
+
+
+def boletim_radio(dados: list[dict], agora: datetime) -> str:
+    """Boletim para ser lido no ar por rádio comunitária, igreja ou carro de som.
+
+    Escrito para o ouvido: frases curtas, unidades por extenso, bairros agrupados por nível
+    (do mais grave para o mais leve) e os telefones repetidos no fim.
+    """
+    data = f"{DIAS_SEMANA[agora.weekday()]}, {agora.day} de {MESES[agora.month - 1]}"
+    linhas = [f"Boletim das encostas do ABC. {data[0].upper() + data[1:]}, {_hora_falada(agora)}.", ""]
+    em_risco = [d for d in dados if d["valor"] >= 1]
+    if not em_risco:
+        linhas.append("Nenhuma área monitorada em risco agora. Mesmo assim, se chover forte, fique atento.")
+    for valor in sorted({d["valor"] for d in em_risco}, reverse=True):
+        grupo = [d for d in em_risco if d["valor"] == valor]
+        nomes = [f"{d['nome']}, em {d['cidade']}" for d in grupo]
+        lista = nomes[0] if len(nomes) == 1 else "; ".join(nomes[:-1]) + "; e " + nomes[-1]
+        linhas.append(f"Em {grupo[0]['nivel'].lower()}: {lista}.")
+        linhas.append(ORIENTACOES_POR_VALOR[valor])
+        maior = max(grupo, key=lambda d: d["acumulado_72h"])
+        linhas.append(
+            f"Choveu até {maior['acumulado_72h']:.0f} milímetros em três dias "
+            f"{'nessa área' if len(grupo) == 1 else 'nessas áreas'}, "
+            f"e a previsão é de mais {maior['previsto_24h']:.0f} milímetros até amanhã."
+        )
+        linhas.append("")
+    linhas.append(
+        "Em emergência, ligue 199, da Defesa Civil, ou 193, dos Bombeiros. "
+        "Para receber alerta oficial por SMS, mande o seu CEP para 40199. Repetindo: 199, 193 e 40199."
+    )
+    return "\n".join(linhas).strip() + "\n"
+
+
 def registrar_sw(caminho_sw: str) -> str:
     """Trecho que liga o modo sem internet e avisa quando a página veio da cópia guardada."""
     return (
@@ -254,6 +305,7 @@ def montar(
         pagina_kit().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
     (destino / "sw.js").write_text(SW_JS, encoding="utf-8")
+    (destino / "boletim.txt").write_text(boletim_radio(dados, agora), encoding="utf-8")
     url_base = os.environ.get("PAINEL_URL", "")
     (destino / "area").mkdir(exist_ok=True)
     for d in dados:
@@ -306,7 +358,8 @@ li{{padding:10px 12px;margin:8px 0;background:#f6f7f8;border-radius:8px}} .nivel
 para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
-<p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.</p>
+<p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.
+Rádio comunitária ou igreja? <a href="boletim.txt">Boletim pronto para ler no ar</a>.</p>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>
 <h2>Áreas monitoradas</h2><ul>{linhas}</ul>
 <h2>Boatos checados</h2><ul>{lista_boatos or "<li>Nenhum boato registrado.</li>"}</ul>

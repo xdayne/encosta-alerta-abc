@@ -122,3 +122,25 @@ def test_mensagem_e_link_do_whatsapp():
     assert unquote(link.removeprefix("https://wa.me/?text=")) == msg
     assert "Mandar no WhatsApp" in pagina_area(_dado(), agora)
     assert "Mandar no WhatsApp" not in pagina_area(_dado(valor=0), agora)  # nível normal: sem botão
+
+
+def test_boletim_para_radio():
+    from datetime import datetime
+
+    from encosta.painel import boletim_radio
+
+    agora = datetime(2026, 12, 17, 15, 30)  # quinta
+    dados = [
+        _dado("a", 3),
+        {**_dado("b", 3), "nome": "Jardim Silvina", "acumulado_72h": 120.0},
+        {**_dado("c", 1), "nome": "Parque São Bernardo", "nivel": "Observação"},
+        {**_dado("d", 0), "nome": "Centro", "nivel": "Normal"},
+    ]
+    b = boletim_radio(dados, agora)
+    assert b.startswith("Boletim das encostas do ABC. Quinta-feira, 17 de dezembro, 15 horas e 30.")
+    assert "Em alerta: Vila São José, em São Bernardo do Campo; e Jardim Silvina" in b
+    assert b.index("Em alerta") < b.index("Em observação")
+    assert "120 milímetros" in b and "Centro" not in b
+    assert b.rstrip().endswith("199, 193 e 40199.")
+    calmo = boletim_radio([_dado("d", 0)], agora)
+    assert "Nenhuma área monitorada em risco" in calmo

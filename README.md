@@ -42,6 +42,8 @@ O painel também publica `alertas.xml` (feed Atom com as áreas em Atenção ou 
 
 **Página de cada bairro** (`area/<id>.html`): nível em letras grandes, o que fazer agora, chuva das últimas 72 horas e prevista, as últimas mudanças de nível (guardadas em `estado/historico.json`, só quando o nível muda), um feed só daquele bairro (`alertas-<id>.xml`) e um **cartaz com QR Code** para imprimir e colar no posto de saúde, na escola ou na associação de moradores. Quem escaneia cai direto no seu bairro, sem cadastro e sem deixar telefone. O endereço público vai em `PAINEL_URL`.
 
+**Boletim para rádio comunitária** (`boletim.txt`): texto escrito para ser lido no ar, numa rádio comunitária, no aviso da igreja ou no carro de som. Frases curtas, unidades por extenso ("milímetros"), bairros agrupados do nível mais grave para o mais leve, o que fazer em cada nível e os telefones repetidos no fim. Atualiza junto com o painel.
+
 **Avisar os vizinhos pelo WhatsApp:** quando o bairro sai do Normal, a página mostra o botão "Mandar no WhatsApp", que abre o app com a mensagem pronta (nível, o que fazer, chuva, horário, telefones 199/193 e o link do bairro) para a pessoa escolher o grupo da rua ou da família. É o link oficial `wa.me`, sem conta, sem API e sem número de ninguém guardado. A mesma mensagem aparece em texto para copiar no SMS.
 
 ```
