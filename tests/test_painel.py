@@ -144,3 +144,18 @@ def test_boletim_para_radio():
     assert b.rstrip().endswith("199, 193 e 40199.")
     calmo = boletim_radio([_dado("d", 0)], agora)
     assert "Nenhuma área monitorada em risco" in calmo
+
+
+def test_resumo_por_cidade():
+    from encosta.painel import resumo_cidades
+
+    dados = [
+        {**_dado("a", 0), "cidade": "Santo André"},
+        {**_dado("b", 3), "cidade": "Mauá"},
+        {**_dado("c", 1), "cidade": "São Bernardo do Campo"},
+        {**_dado("d", 1), "cidade": "São Bernardo do Campo"},
+        {**_dado("e", 0), "cidade": "São Bernardo do Campo"},
+    ]
+    r = resumo_cidades(dados)
+    assert [c["cidade"] for c in r] == ["Mauá", "São Bernardo do Campo", "Santo André"]
+    assert r[1]["niveis"] == [1, 2, 0, 0, 0]

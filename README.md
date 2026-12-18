@@ -42,6 +42,8 @@ O painel também publica `alertas.xml` (feed Atom com as áreas em Atenção ou 
 
 **Página de cada bairro** (`area/<id>.html`): nível em letras grandes, o que fazer agora, chuva das últimas 72 horas e prevista, as últimas mudanças de nível (guardadas em `estado/historico.json`, só quando o nível muda), um feed só daquele bairro (`alertas-<id>.xml`) e um **cartaz com QR Code** para imprimir e colar no posto de saúde, na escola ou na associação de moradores. Quem escaneia cai direto no seu bairro, sem cadastro e sem deixar telefone. O endereço público vai em `PAINEL_URL`.
 
+**Resumo por cidade:** o painel abre com uma tabela que mostra, para cada cidade do ABC, quantas áreas estão em cada nível, da cidade em situação mais grave para a mais calma. É o número que a Defesa Civil, a imprensa local e a prefeitura de cada município procuram primeiro.
+
 **Sinais de alerta no terreno** (`sinais.html`): o pluviômetro mede a chuva, mas quem vê o terreno é o morador. Depois de uma chuva forte, a pessoa marca o que encontrou (rachadura nova no chão, trinca na parede, porta emperrando, árvore ou poste inclinando, água barrenta minando, lixo ou corte no barranco). Qualquer sinal de movimento manda sair de casa e ligar 199; sinais de terreno frágil pedem vistoria gratuita da Defesa Civil. Lista baseada nas orientações do Serviço Geológico do Brasil e da Defesa Civil, funciona sem internet e nada é enviado.
 
 **Boletim para rádio comunitária** (`boletim.txt`): texto escrito para ser lido no ar, numa rádio comunitária, no aviso da igreja ou no carro de som. Frases curtas, unidades por extenso ("milímetros"), bairros agrupados do nível mais grave para o mais leve, o que fazer em cada nível e os telefones repetidos no fim. Atualiza junto com o painel.

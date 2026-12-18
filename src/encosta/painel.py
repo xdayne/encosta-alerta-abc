@@ -232,6 +232,31 @@ def _hora_falada(agora: datetime) -> str:
     return f"{h} hora{'s' if h != 1 else ''}" + (f" e {agora.minute}" if agora.minute else "")
 
 
+def resumo_cidades(dados: list[dict]) -> list[dict]:
+    """Quantas áreas em cada nível, por cidade, da cidade com a situação mais grave para a mais calma."""
+    cidades: dict[str, dict] = {}
+    for d in dados:
+        c = cidades.setdefault(d["cidade"], {"cidade": d["cidade"], "niveis": [0] * len(ROTULOS), "pior": 0})
+        c["niveis"][d["valor"]] += 1
+        c["pior"] = max(c["pior"], d["valor"])
+    return sorted(cidades.values(), key=lambda c: (-c["pior"], -sum(c["niveis"][1:]), c["cidade"]))
+
+
+def _tabela_cidades(dados: list[dict]) -> str:
+    cab = "".join(f'<th scope="col">{r}</th>' for r in ROTULOS)
+    linhas = "".join(
+        f'<tr><th scope="row">{escape(c["cidade"])}</th>'
+        + "".join(f"<td>{n or '·'}</td>" for n in c["niveis"])
+        + "</tr>"
+        for c in resumo_cidades(dados)
+    )
+    return (
+        '<h2>Por cidade</h2><div class="tabela" tabindex="0" role="region" aria-label="Áreas por cidade e nível">'
+        f'<table><caption>Número de áreas monitoradas em cada nível</caption><thead><tr><th scope="col">Cidade</th>{cab}'
+        f"</tr></thead><tbody>{linhas}</tbody></table></div>"
+    )
+
+
 def boletim_radio(dados: list[dict], agora: datetime) -> str:
     """Boletim para ser lido no ar por rádio comunitária, igreja ou carro de som.
 
@@ -356,6 +381,8 @@ h1{{margin:8px 0 0}} #mapa{{height:420px;border-radius:10px;overflow:hidden}} .m
 li{{padding:10px 12px;margin:8px 0;background:#f6f7f8;border-radius:8px}} .nivel{{font-weight:700}}
 .orientacao{{background:#fff4d6;padding:12px;border-radius:8px;font-weight:600}}
 .v{{font-weight:800;padding:2px 6px;border-radius:4px;color:#fff}} .falso,.enganoso,.antigo{{background:#b71c1c}}
+.tabela{{overflow-x:auto}} table{{border-collapse:collapse;width:100%;font-size:.95rem}}
+th,td{{border:1px solid #ccc;padding:4px 8px;text-align:center}} tbody th{{text-align:left}} caption{{text-align:left;color:#444}}
 .verdadeiro{{background:#2e7d32}} footer{{font-size:.85rem;color:#444;padding:16px;text-align:center}}
 </style></head><body>
 <header><h1>Encosta Alerta ABC</h1>
@@ -367,6 +394,7 @@ para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>.
 Rádio comunitária ou igreja? <a href="boletim.txt">Boletim pronto para ler no ar</a>.</p>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>
+{_tabela_cidades(dados)}
 <h2>Áreas monitoradas</h2><ul>{linhas}</ul>
 <h2>Boatos checados</h2><ul>{lista_boatos or "<li>Nenhum boato registrado.</li>"}</ul>
 </main>
