@@ -15,6 +15,7 @@ from .areas import Area
 from .boatos import VEREDITOS, Boato
 from .kit import pagina_kit
 from .risco import ORIENTACOES, Avaliacao, Nivel
+from .sinais import pagina_sinais
 
 ORIENTACOES_POR_VALOR = {int(n): ORIENTACOES[n] for n in Nivel}
 
@@ -179,6 +180,7 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <strong>{d["previsto_24h"]:.0f} mm</strong>.</p>
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: Defesa Civil 199, Bombeiros 193.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
+<p class="nao-imprimir">Choveu forte? <a href="../sinais.html">Confira os sinais de alerta no seu terreno</a>.</p>
 {compartilhar}
 {_historico_html(eventos or [])}
 <p class="nao-imprimir">Siga só este bairro num leitor de RSS: <a href="../alertas-{slug}.xml">alertas-{slug}.xml</a></p>
@@ -190,7 +192,7 @@ SW_JS = """// Funciona sem internet: guarda a última versão de cada página vi
 // Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
 const CACHE = "encosta-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -305,6 +307,9 @@ def montar(
         pagina_kit().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
     (destino / "sw.js").write_text(SW_JS, encoding="utf-8")
+    (destino / "sinais.html").write_text(
+        pagina_sinais().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
+    )
     (destino / "boletim.txt").write_text(boletim_radio(dados, agora), encoding="utf-8")
     url_base = os.environ.get("PAINEL_URL", "")
     (destino / "area").mkdir(exist_ok=True)
@@ -359,6 +364,7 @@ para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
 <p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.
+Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>.
 Rádio comunitária ou igreja? <a href="boletim.txt">Boletim pronto para ler no ar</a>.</p>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>
 <h2>Áreas monitoradas</h2><ul>{linhas}</ul>
