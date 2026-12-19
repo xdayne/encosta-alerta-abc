@@ -14,6 +14,7 @@ from urllib.parse import quote
 from .areas import Area
 from .boatos import VEREDITOS, Boato
 from .kit import pagina_kit
+from .plano import pagina_plano
 from .risco import ORIENTACOES, Avaliacao, Nivel
 from .sinais import pagina_sinais
 
@@ -192,7 +193,7 @@ SW_JS = """// Funciona sem internet: guarda a última versão de cada página vi
 // Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
 const CACHE = "encosta-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -331,6 +332,9 @@ def montar(
     (destino / "kit.html").write_text(
         pagina_kit().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
+    (destino / "plano.html").write_text(
+        pagina_plano().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
+    )
     (destino / "sw.js").write_text(SW_JS, encoding="utf-8")
     (destino / "sinais.html").write_text(
         pagina_sinais().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
@@ -391,6 +395,7 @@ para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
 <p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.
+<a href="plano.html">Combine o plano de saída da família</a>: quem faz o quê e para onde ir.
 Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>.
 Rádio comunitária ou igreja? <a href="boletim.txt">Boletim pronto para ler no ar</a>.</p>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>

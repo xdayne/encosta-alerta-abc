@@ -83,6 +83,13 @@ Quem mantém o painel edita o arquivo pelo próprio GitHub, e a próxima atualiz
 
 [Open-Meteo](https://open-meteo.com/): gratuito, sem chave, com histórico e previsão por hora. Uma única chamada busca todos os pontos. Os pluviômetros do Cemaden são mais precisos para o observado, mas não têm API pública documentada; integrá-los está nos próximos passos.
 
+## Plano de saída da família
+
+`site/plano.html` é um formulário curto para combinar, num dia sem chuva, quando sair, o ponto de encontro,
+para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idoso, quem leva os animais e qual
+parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
+impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
+
 ## Como usar
 
 1. Faça um fork.
