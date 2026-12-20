@@ -90,6 +90,13 @@ para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idos
 parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
 impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
 
+## Pluviômetro caseiro
+
+`site/pluviometro.html` ensina a montar um pluviômetro com garrafa PET (no modelo do Cemaden Educação) e guarda as
+leituras no celular. A página soma as últimas 72 h e mostra o nível com os mesmos limites do painel, junto com a
+orientação de cada nível. A chuva muda de rua para rua e nem todo morro tem pluviômetro oficial perto: com a
+medida do próprio quintal, o morador percebe antes quando o solo está encharcando. Não substitui o alerta oficial.
+
 ## Como usar
 
 1. Faça um fork.
