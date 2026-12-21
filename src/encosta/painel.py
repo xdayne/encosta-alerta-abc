@@ -170,12 +170,14 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 .cartaz{{text-align:center;margin-top:24px;border-top:2px dashed #999;padding-top:12px}} .cartaz svg{{width:min(300px,80vw);height:auto}}
 .botao-wpp{{display:inline-block;background:#0b6b3a;color:#fff;font-weight:700;padding:12px 18px;border-radius:8px;text-decoration:none}}
 .compartilhar pre{{white-space:pre-wrap;background:#f6f7f8;padding:10px;border-radius:8px;font:inherit}}
+.ouvir{{font:inherit;font-weight:700;padding:10px 16px;min-height:44px}}
 .historico{{list-style:none;padding:0}} .historico li{{padding:6px 0;border-top:1px solid #ddd}}
 @media print{{.nao-imprimir{{display:none}}}}
 </style></head><body><main>
 <p class="nao-imprimir"><a href="../index.html">← Todas as áreas</a></p>
 <h1>{escape(d["nome"])} <small>({escape(d["cidade"])})</small></h1>
 <p class="nivel" aria-live="polite">{escape(d["nivel"])}</p>
+{botao_ouvir(texto_falado(d, agora))}
 <p class="orientacao">{escape(ORIENTACOES_POR_VALOR[d["valor"]])}</p>
 <p>{escape(d["motivo"])}</p>
 <p>Chuva nas últimas 72 horas: <strong>{d["acumulado_72h"]:.0f} mm</strong> · prevista para as próximas 24 horas:
@@ -232,6 +234,32 @@ MESES = [
 def _hora_falada(agora: datetime) -> str:
     h = agora.hour
     return f"{h} hora{'s' if h != 1 else ''}" + (f" e {agora.minute}" if agora.minute else "")
+
+
+def texto_falado(d: dict, agora: datetime) -> str:
+    """O que o botão "Ouvir" lê na página do bairro: frases curtas, unidades por extenso."""
+    return (
+        f"{d['nome']}, em {d['cidade']}. Nível {d['nivel'].lower()}. "
+        f"{ORIENTACOES_POR_VALOR[d['valor']]} "
+        f"Choveu {d['acumulado_72h']:.0f} milímetros nos últimos três dias, "
+        f"e a previsão é de {d['previsto_24h']:.0f} milímetros até amanhã. "
+        f"Atualizado às {_hora_falada(agora)}. Emergência: 199 ou 193."
+    )
+
+
+def botao_ouvir(texto: str) -> str:
+    """Botão que lê o texto em voz alta com a voz do próprio celular (sem internet, sem servidor)."""
+    return (
+        f'<p class="nao-imprimir"><button type="button" class="ouvir" data-fala="{escape(texto)}" '
+        'aria-pressed="false">🔊 Ouvir</button></p>'
+        "<script>for(const b of document.querySelectorAll('button.ouvir')){"
+        "if(!('speechSynthesis' in window)){b.hidden=true;continue;}"
+        "b.addEventListener('click',()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();"
+        "b.setAttribute('aria-pressed','false');return;}"
+        "const f=new SpeechSynthesisUtterance(b.dataset.fala);f.lang='pt-BR';f.rate=0.9;"
+        "f.onend=()=>b.setAttribute('aria-pressed','false');"
+        "b.setAttribute('aria-pressed','true');speechSynthesis.speak(f);});}</script>"
+    )
 
 
 def resumo_cidades(dados: list[dict]) -> list[dict]:
@@ -398,6 +426,7 @@ th,td{{border:1px solid #ccc;padding:4px 8px;text-align:center}} tbody th{{text-
 para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
+{botao_ouvir(boletim_radio(dados, agora)).replace("🔊 Ouvir", "🔊 Ouvir o boletim")}
 <p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.
 <a href="plano.html">Combine o plano de saída da família</a>: quem faz o quê e para onde ir.
 <a href="pluviometro.html">Meça a chuva no seu quintal</a> com uma garrafa PET.

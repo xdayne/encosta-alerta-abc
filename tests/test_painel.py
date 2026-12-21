@@ -159,3 +159,22 @@ def test_resumo_por_cidade():
     r = resumo_cidades(dados)
     assert [c["cidade"] for c in r] == ["Mauá", "São Bernardo do Campo", "Santo André"]
     assert r[1]["niveis"] == [1, 2, 0, 0, 0]
+
+
+def test_ouvir_le_o_nivel_e_a_orientacao():
+    from datetime import datetime
+
+    from encosta.painel import botao_ouvir, pagina_area, texto_falado
+
+    d = {
+        "id": "sbc-1", "nome": "Montanhão", "cidade": "São Bernardo do Campo", "nivel": "Alerta",
+        "cor": "#ef6c00", "valor": 3, "acumulado_72h": 130.4, "previsto_24h": 20.0,
+        "motivo": "Passou de 120 mm.",
+    }  # fmt: skip
+    agora = datetime(2026, 12, 21, 15, 30)
+    t = texto_falado(d, agora)
+    assert t.startswith("Montanhão, em São Bernardo do Campo. Nível alerta. Esteja pronto para sair.")
+    assert "130 milímetros" in t and "às 15 horas e 30" in t
+    assert 'data-fala="Montanhão' in pagina_area(d, agora)
+    b = botao_ouvir('Fala "com" <aspas>')
+    assert 'data-fala="Fala &quot;com&quot; &lt;aspas&gt;"' in b and "lang='pt-BR'" in b

@@ -90,6 +90,12 @@ para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idos
 parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
 impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
 
+## Ouvir em voz alta
+
+A página de cada bairro tem um botão **Ouvir**, que lê o nível, o que fazer, a chuva e os telefones com a voz do
+próprio celular (sem internet e sem servidor). No painel, o mesmo botão lê o boletim inteiro. Serve para quem lê
+com dificuldade, tem a vista cansada ou está com as mãos ocupadas na hora da chuva.
+
 ## Pluviômetro caseiro
 
 `site/pluviometro.html` ensina a montar um pluviômetro com garrafa PET (no modelo do Cemaden Educação) e guarda as
