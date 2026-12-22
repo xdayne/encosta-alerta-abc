@@ -18,6 +18,7 @@ from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
 from .risco import ORIENTACOES, Avaliacao, Nivel
 from .sinais import pagina_sinais
+from .volta import pagina_volta
 
 ORIENTACOES_POR_VALOR = {int(n): ORIENTACOES[n] for n in Nivel}
 
@@ -196,7 +197,7 @@ SW_JS = """// Funciona sem internet: guarda a última versão de cada página vi
 // Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
 const CACHE = "encosta-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -367,6 +368,9 @@ def montar(
     (destino / "pluviometro.html").write_text(
         pagina_pluviometro().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
+    (destino / "volta.html").write_text(
+        pagina_volta().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
+    )
     (destino / "sw.js").write_text(SW_JS, encoding="utf-8")
     (destino / "sinais.html").write_text(
         pagina_sinais().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
@@ -430,6 +434,7 @@ para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.
 <a href="plano.html">Combine o plano de saída da família</a>: quem faz o quê e para onde ir.
 <a href="pluviometro.html">Meça a chuva no seu quintal</a> com uma garrafa PET.
+Saiu de casa? <a href="volta.html">Veja quando é seguro voltar</a>.
 Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>.
 Rádio comunitária ou igreja? <a href="boletim.txt">Boletim pronto para ler no ar</a>.</p>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>

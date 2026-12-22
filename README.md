@@ -90,6 +90,13 @@ para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idos
 parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
 impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
 
+## Depois da chuva: quando voltar para casa
+
+`site/volta.html` responde "posso voltar?" com 3 perguntas: a Defesa Civil liberou a área, ainda chove, apareceu
+rachadura ou trinca nova. Depois traz o que olhar antes de entrar (disjuntor, gás, água da torneira, lama e
+leptospirose) e o que fotografar antes de limpar, porque as fotos e o laudo da Defesa Civil ajudam a pedir aluguel
+social e o saque do FGTS por calamidade. Muita gente se machuca na volta, com o solo ainda encharcado.
+
 ## Ouvir em voz alta
 
 A página de cada bairro tem um botão **Ouvir**, que lê o nível, o que fazer, a chuva e os telefones com a voz do
