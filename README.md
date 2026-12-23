@@ -90,6 +90,14 @@ para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idos
 parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
 impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
 
+## Vizinhos que precisam de ajuda para sair
+
+`vizinhos.html` (código em `src/encosta/vizinhos.py`) monta a rede da rua: quem não sai sozinho (acamado,
+cadeirante, quem usa oxigênio, idoso, criança que fica sozinha, quem não ouve o alerta) e quem ficou de ajudar
+cada um. A lista fica só no celular de quem preenche e vira um texto para o grupo de WhatsApp da rua, com quem
+depende mais de outra pessoa no topo e "Falta alguém para ajudar" quando ninguém se ofereceu. Dá para imprimir.
+A página também sugere procurar a Defesa Civil para formar um NUPDEC, o núcleo comunitário de defesa civil.
+
 ## Depois da chuva: quando voltar para casa
 
 `site/volta.html` responde "posso voltar?" com 3 perguntas: a Defesa Civil liberou a área, ainda chove, apareceu
