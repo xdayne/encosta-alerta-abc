@@ -96,8 +96,8 @@ quem fica de ajudar cada um. A lista fica só neste celular; o texto pronto vai 
 <pre id="texto" aria-live="polite"></pre>
 <p><a id="whats" class="botao" href="#">Mandar no WhatsApp</a><button type="button" class="sec" id="imprimir">Imprimir</button>
 <button type="button" class="sec" id="limpar">Apagar a lista</button></p>
-<p>Combine também com a Defesa Civil da sua cidade (199): ela pode cadastrar quem precisa de remoção assistida e
-ajudar a formar um NUPDEC, o núcleo de defesa civil do bairro.</p>
+<p>Combine também com a Defesa Civil da sua cidade (199). Ela pode cadastrar quem precisa de ajuda para sair e
+ajudar a rua a formar um NUPDEC, o núcleo de defesa civil do bairro.</p>
 </main>
 <script>
 const D={dados};
