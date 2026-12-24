@@ -17,6 +17,7 @@ from .kit import pagina_kit
 from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
 from .risco import ORIENTACOES, Avaliacao, Nivel
+from .simulado import pagina_simulado
 from .sinais import pagina_sinais
 from .vizinhos import pagina_vizinhos
 from .volta import pagina_volta
@@ -198,7 +199,7 @@ SW_JS = """// Funciona sem internet: guarda a última versão de cada página vi
 // Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
 const CACHE = "encosta-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html", "simulado.html"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -369,6 +370,9 @@ def montar(
     (destino / "pluviometro.html").write_text(
         pagina_pluviometro().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
+    (destino / "simulado.html").write_text(
+        pagina_simulado().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
+    )
     (destino / "vizinhos.html").write_text(
         pagina_vizinhos().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
@@ -438,6 +442,7 @@ para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.
 <a href="plano.html">Combine o plano de saída da família</a>: quem faz o quê e para onde ir.
 <a href="pluviometro.html">Meça a chuva no seu quintal</a> com uma garrafa PET.
+<a href="simulado.html">Treine a saída com cronômetro</a>.
 <a href="vizinhos.html">Anote os vizinhos que precisam de ajuda para sair</a>.
 Saiu de casa? <a href="volta.html">Veja quando é seguro voltar</a>.
 Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>.

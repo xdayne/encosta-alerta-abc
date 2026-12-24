@@ -90,6 +90,13 @@ para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idos
 parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
 impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
 
+## Simulado de saída com cronômetro
+
+`simulado.html` (código em `src/encosta/simulado.py`) é o simulado da Defesa Civil em versão caseira: a família
+aperta "Começar", sai como se fosse de verdade até o ponto de encontro do plano e aperta "Chegamos". A página mostra
+o tempo, compara com o simulado anterior e dá uma dica para cada coisa que atrasou (documentos, acordar, caminho,
+quem precisa de ajuda, animais, portão). Os tempos ficam só no aparelho.
+
 ## Vizinhos que precisam de ajuda para sair
 
 `vizinhos.html` (código em `src/encosta/vizinhos.py`) monta a rede da rua: quem não sai sozinho (acamado,
