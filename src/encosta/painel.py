@@ -16,6 +16,7 @@ from .boatos import VEREDITOS, Boato
 from .kit import pagina_kit
 from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
+from .relato import pagina_relato
 from .risco import ORIENTACOES, Avaliacao, Nivel
 from .simulado import pagina_simulado
 from .sinais import pagina_sinais
@@ -199,7 +200,7 @@ SW_JS = """// Funciona sem internet: guarda a última versão de cada página vi
 // Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
 const CACHE = "encosta-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html", "simulado.html"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html", "simulado.html", "relato.html"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -370,6 +371,9 @@ def montar(
     (destino / "pluviometro.html").write_text(
         pagina_pluviometro().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
+    (destino / "relato.html").write_text(
+        pagina_relato().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
+    )
     (destino / "simulado.html").write_text(
         pagina_simulado().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
@@ -445,7 +449,8 @@ para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <a href="simulado.html">Treine a saída com cronômetro</a>.
 <a href="vizinhos.html">Anote os vizinhos que precisam de ajuda para sair</a>.
 Saiu de casa? <a href="volta.html">Veja quando é seguro voltar</a>.
-Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>.
+Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>
+e <a href="relato.html">monte o relato para a Defesa Civil</a>.
 Rádio comunitária ou igreja? <a href="boletim.txt">Boletim pronto para ler no ar</a>.</p>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>
 {_tabela_cidades(dados)}

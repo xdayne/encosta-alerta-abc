@@ -83,6 +83,7 @@ def test_fluxo_completo_avisa_so_quando_sobe(tmp_path, monkeypatch, chamadas):
     assert (tmp_path / "site/volta.html").exists() and 'href="volta.html"' in painel
     assert (tmp_path / "site/vizinhos.html").exists() and 'href="vizinhos.html"' in painel
     assert (tmp_path / "site/simulado.html").exists() and 'href="simulado.html"' in painel
+    assert (tmp_path / "site/relato.html").exists() and 'href="relato.html"' in painel
     assert "serviceWorker" in painel and (tmp_path / "site/sw.js").exists()
     paginas = sorted(p.name for p in (tmp_path / "site/area").glob("*.html"))
     assert all("../sw.js" in (tmp_path / "site/area" / p).read_text() for p in paginas)

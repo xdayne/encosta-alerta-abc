@@ -90,6 +90,13 @@ para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idos
 parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
 impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
 
+## Relato pronto para a Defesa Civil
+
+`relato.html` (código em `src/encosta/relato.py`) monta o que dizer no 199 ou mandar por mensagem: endereço com
+número, ponto de referência, bairro, o que a pessoa viu (os mesmos sinais de `sinais.html`), desde quando, quantas
+pessoas moram ali e se a família já saiu. Sinal de movimento do terreno vira "URGENTE" na primeira linha. Tem botão
+para ligar 199, copiar e mandar no WhatsApp. Nada é guardado nem enviado sozinho.
+
 ## Simulado de saída com cronômetro
 
 `simulado.html` (código em `src/encosta/simulado.py`) é o simulado da Defesa Civil em versão caseira: a família
