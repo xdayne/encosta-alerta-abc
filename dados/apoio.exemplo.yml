@@ -1,0 +1,8 @@
+# Modelo para dados/apoio.yml. Copie, apague os exemplos e ponha os pontos de apoio oficiais da sua cidade
+# (a Defesa Civil informa). Os valores abaixo são fictícios e servem só para mostrar o formato.
+- nome: "EXEMPLO Escola Municipal"
+  endereco: "Rua Exemplo, 100"
+  cidade: "Cidade"
+  lat: -23.6680
+  lon: -46.4610
+  telefone: "199"

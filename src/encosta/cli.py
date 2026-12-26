@@ -12,6 +12,7 @@ import httpx
 
 from . import areas as mod_areas
 from . import boatos as mod_boatos
+from .apoio import carregar as carregar_apoio
 from .chuva import ErroChuva, buscar
 from .painel import montar
 from .risco import ORIENTACOES, Avaliacao, Nivel, classificar
@@ -69,6 +70,7 @@ def executar(
     agora = (agora or datetime.now(FUSO)).replace(tzinfo=None, minute=0, second=0, microsecond=0)
     lista = mod_areas.carregar(args.areas)
     boatos = mod_boatos.carregar(args.boatos)
+    apoio = carregar_apoio(getattr(args, "apoio", "dados/apoio.yml"))
     try:
         series = buscar([(a.lat, a.lon) for a in lista], cliente)
     except ErroChuva as e:
@@ -86,7 +88,7 @@ def executar(
     historico = json.loads(caminho_hist.read_text()) if caminho_hist.exists() else {}
     historico = atualizar_historico(historico, avaliacoes, anterior, agora)
 
-    montar(lista, avaliacoes, boatos, agora, Path(args.saida), historico)
+    montar(lista, avaliacoes, boatos, agora, Path(args.saida), historico, apoio)
     caminho_estado.parent.mkdir(parents=True, exist_ok=True)
     caminho_estado.write_text(
         json.dumps({k: int(v.nivel) for k, v in avaliacoes.items()}, indent=0, sort_keys=True)
@@ -113,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--areas", default="dados/areas.geojson")
     ap.add_argument("--boatos", default="dados/boatos.yml")
+    ap.add_argument("--apoio", default="dados/apoio.yml", help="pontos de apoio (opcional)")
     ap.add_argument("--saida", default="site")
     ap.add_argument("--estado", default="estado/niveis.json")
     ap.add_argument("--sem-envio", action="store_true", help="não envia Telegram")

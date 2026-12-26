@@ -11,6 +11,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
+from .apoio import Ponto, secao_apoio
 from .areas import Area
 from .boatos import VEREDITOS, Boato
 from .kit import pagina_kit
@@ -140,7 +141,13 @@ def link_whatsapp(texto: str) -> str:
     return "https://wa.me/?text=" + quote(texto, safe="")
 
 
-def pagina_area(d: dict, agora: datetime, url_base: str = "", eventos: list[dict] | None = None) -> str:
+def pagina_area(
+    d: dict,
+    agora: datetime,
+    url_base: str = "",
+    eventos: list[dict] | None = None,
+    apoio: list[Ponto] | None = None,
+) -> str:
     """Página de um bairro: nível, o que fazer, chuva, feed próprio e cartaz com QR Code para imprimir."""
     slug = _slug(d["id"])
     url = f"{url_base.rstrip('/')}/area/{slug}.html" if url_base else ""
@@ -189,6 +196,7 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: Defesa Civil 199, Bombeiros 193.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 <p class="nao-imprimir">Choveu forte? <a href="../sinais.html">Confira os sinais de alerta no seu terreno</a>.</p>
+{secao_apoio(d["lat"], d["lon"], apoio) if apoio else ""}
 {compartilhar}
 {_historico_html(eventos or [])}
 <p class="nao-imprimir">Siga só este bairro num leitor de RSS: <a href="../alertas-{slug}.xml">alertas-{slug}.xml</a></p>
@@ -341,6 +349,7 @@ def montar(
     agora: datetime,
     destino: Path,
     historico: dict[str, list[dict]] | None = None,
+    apoio: list[Ponto] | None = None,
 ) -> None:
     destino.mkdir(parents=True, exist_ok=True)
     dados = [
@@ -393,7 +402,7 @@ def montar(
     for d in dados:
         slug = _slug(d["id"])
         (destino / "area" / f"{slug}.html").write_text(
-            pagina_area(d, agora, url_base, (historico or {}).get(d["id"])).replace(
+            pagina_area(d, agora, url_base, (historico or {}).get(d["id"]), apoio).replace(
                 "</body>", registrar_sw("../sw.js") + "</body>"
             ),
             encoding="utf-8",

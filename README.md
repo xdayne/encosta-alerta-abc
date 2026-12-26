@@ -90,6 +90,13 @@ para onde ir se não der para voltar, quem busca as crianças, quem ajuda o idos
 parente de fora da cidade todos avisam se a família se separar. Fica salvo só no celular e sai bonito na
 impressão, para colar na geladeira. Na hora da evacuação ninguém pensa direito; o plano precisa estar pronto antes.
 
+## Pontos de apoio mais perto
+
+"Vá para um lugar seguro" ajuda mais quando diz qual lugar. Quem publica o painel lista os pontos de apoio oficiais
+em `dados/apoio.yml` (nome, endereço, cidade, lat, lon e telefone; modelo em `dados/apoio.exemplo.yml`), e a página
+de cada bairro mostra os 2 mais perto, até 5 km em linha reta, com link para o mapa. O painel não inventa pontos:
+sem o arquivo, a seção não aparece. Código em `src/encosta/apoio.py`; o arquivo pode ser outro com `--apoio`.
+
 ## Relato pronto para a Defesa Civil
 
 `relato.html` (código em `src/encosta/relato.py`) monta o que dizer no 199 ou mandar por mensagem: endereço com
