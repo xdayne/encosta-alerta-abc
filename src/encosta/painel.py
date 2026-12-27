@@ -14,6 +14,7 @@ from urllib.parse import quote
 from .apoio import Ponto, secao_apoio
 from .areas import Area
 from .boatos import VEREDITOS, Boato
+from .cap import alerta_cap
 from .kit import pagina_kit
 from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
@@ -399,7 +400,13 @@ def montar(
     (destino / "boletim.txt").write_text(boletim_radio(dados, agora), encoding="utf-8")
     url_base = os.environ.get("PAINEL_URL", "")
     (destino / "area").mkdir(exist_ok=True)
+    (destino / "cap").mkdir(exist_ok=True)
+    for velho in (destino / "cap").glob("*.xml"):  # área que saiu de Atenção não deixa alerta velho
+        velho.unlink()
     for d in dados:
+        cap = alerta_cap(d, agora)
+        if cap:
+            (destino / "cap" / f"{_slug(d['id'])}.xml").write_text(cap, encoding="utf-8")
         slug = _slug(d["id"])
         (destino / "area" / f"{slug}.html").write_text(
             pagina_area(d, agora, url_base, (historico or {}).get(d["id"]), apoio).replace(

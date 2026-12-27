@@ -83,6 +83,14 @@ Quem mantém o painel edita o arquivo pelo próprio GitHub, e a próxima atualiz
 
 [Open-Meteo](https://open-meteo.com/): gratuito, sem chave, com histórico e previsão por hora. Uma única chamada busca todos os pontos. Os pluviômetros do Cemaden são mais precisos para o observado, mas não têm API pública documentada; integrá-los está nos próximos passos.
 
+## Alerta no padrão CAP
+
+Para cada área em Atenção ou mais, o painel grava `cap/<área>.xml` no formato CAP 1.2 (Common Alerting Protocol, da
+OASIS), o mesmo padrão que a Defesa Civil usa nos alertas por SMS e que Google, rádios e apps de alerta já sabem ler.
+Atenção vira gravidade moderada, Alerta vira grave e Alerta máximo vira extrema com pedido de saída. A área vai como
+polígono, quando o GeoJSON tem um, ou como círculo de 500 m. Quando a área volta ao normal, o arquivo some. O texto
+deixa claro que o aviso é comunitário e não substitui o oficial (cadastre o CEP por SMS no 40199).
+
 ## Plano de saída da família
 
 `site/plano.html` é um formulário curto para combinar, num dia sem chuva, quando sair, o ponto de encontro,
