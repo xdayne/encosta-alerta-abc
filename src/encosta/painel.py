@@ -19,7 +19,7 @@ from .kit import pagina_kit
 from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
 from .relato import pagina_relato
-from .risco import ORIENTACOES, Avaliacao, Nivel
+from .risco import ORIENTACOES, Avaliacao, Nivel, margem
 from .simulado import pagina_simulado
 from .sinais import pagina_sinais
 from .vizinhos import pagina_vizinhos
@@ -193,7 +193,9 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <p class="orientacao">{escape(ORIENTACOES_POR_VALOR[d["valor"]])}</p>
 <p>{escape(d["motivo"])}</p>
 <p>Chuva nas últimas 72 horas: <strong>{d["acumulado_72h"]:.0f} mm</strong> · prevista para as próximas 24 horas:
-<strong>{d["previsto_24h"]:.0f} mm</strong>.</p>
+<strong>{d["previsto_24h"]:.0f} mm</strong>.
+<small>(1 mm de chuva é 1 litro de água em cada metro quadrado de chão.)</small></p>
+{_margem_html(d)}
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: Defesa Civil 199, Bombeiros 193.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 <p class="nao-imprimir">Choveu forte? <a href="../sinais.html">Confira os sinais de alerta no seu terreno</a>.</p>
@@ -205,6 +207,11 @@ Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 {cartaz}
 <script>try{{localStorage.setItem("meu-bairro",JSON.stringify({{href:"area/{slug}.html"}}))}}catch(e){{}}</script>
 </main></body></html>"""
+
+
+def _margem_html(d: dict) -> str:
+    texto = margem(d.get("acumulado_72h", 0.0), d["valor"], d.get("limiares"))
+    return f'<p class="margem">{escape(texto)}</p>' if texto else ""
 
 
 def codigo_selo(d: dict, url_base: str = "") -> str:
@@ -406,6 +413,7 @@ def montar(
             "previsto_24h": avaliacoes[a.id].previsto_24h,
             "motivo": avaliacoes[a.id].motivo,
             "geometria": a.geometria,
+            "limiares": a.limiares,
         }
         for a in areas
     ]

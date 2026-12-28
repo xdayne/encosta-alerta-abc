@@ -42,3 +42,26 @@ def test_pagina_do_bairro_oferece_o_codigo_e_lembra_o_bairro():
     p = pagina_area(_dado(), AGORA)
     assert "Pôr este aviso no site" in p and "&lt;iframe" in p
     assert 'localStorage.setItem("meu-bairro"' in p
+
+
+def test_margem_ate_o_proximo_nivel():
+    from encosta.risco import margem
+
+    assert margem(70, 1) == (
+        "Faltam cerca de 10 mm de chuva nas próximas horas para o nível Atenção. "
+        "Uma pancada forte pode passar de 25 mm numa hora só."
+    )
+    assert margem(20, 0) == "Faltam cerca de 60 mm de chuva nas próximas horas para o nível Atenção."
+    assert "nível Alerta" in margem(90, 2)
+    assert margem(130, 3) == "" and margem(95, 2, {"alerta": 90}) == ""
+
+
+def test_pagina_do_bairro_explica_o_mm_e_mostra_a_margem():
+    p = pagina_area({**_dado(1), "acumulado_72h": 70.0}, AGORA)
+    assert "1 litro de água em cada metro quadrado" in p and "Faltam cerca de 10 mm" in p
+
+
+def test_margem_nunca_diz_faltam_zero():
+    from encosta.risco import margem
+
+    assert margem(85, 1) == ""

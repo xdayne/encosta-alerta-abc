@@ -83,6 +83,12 @@ Quem mantém o painel edita o arquivo pelo próprio GitHub, e a próxima atualiz
 
 [Open-Meteo](https://open-meteo.com/): gratuito, sem chave, com histórico e previsão por hora. Uma única chamada busca todos os pontos. Os pluviômetros do Cemaden são mais precisos para o observado, mas não têm API pública documentada; integrá-los está nos próximos passos.
 
+## Quanto falta para o próximo nível
+
+A página do bairro diz quanto falta de chuva acumulada para o próximo degrau ("faltam cerca de 10 mm para o nível
+Atenção") e lembra que uma pancada forte pode passar de 25 mm numa hora só. Assim o morador se antecipa em vez de ser
+pego de surpresa. A página também explica o que é 1 mm de chuva: 1 litro de água em cada metro quadrado de chão.
+
 ## Selo do bairro para outros sites
 
 Cada bairro tem um selo pequeno (`area/<área>-selo.html`) para a escola, a igreja ou a associação de moradores pôr no

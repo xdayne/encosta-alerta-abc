@@ -66,6 +66,27 @@ def classificar(acum72: float, prev24: float, limiares: dict[str, float] | None 
     return Avaliacao(Nivel.NORMAL, acum72, prev24, base)
 
 
+def margem(acum72: float, nivel: int, limiares: dict[str, float] | None = None) -> str:
+    """Quanto falta de chuva acumulada para o próximo degrau (Atenção ou Alerta), em palavras.
+
+    Dá para o morador se antecipar: com 70 mm caídos, mais uma pancada forte já leva à Atenção.
+    """
+    lim = {**PADRAO, **(limiares or {})}
+    if nivel <= Nivel.OBSERVACAO:
+        alvo, nome = lim["atencao"], "Atenção"
+    elif nivel == Nivel.ATENCAO and acum72 < lim["alerta"]:
+        alvo, nome = lim["alerta"], "Alerta"
+    else:
+        return ""
+    falta = round(alvo - acum72)
+    if falta <= 0:  # a previsão segurou o nível abaixo, mas o acumulado já passou: não diga "faltam 0"
+        return ""
+    texto = f"Faltam cerca de {falta} mm de chuva nas próximas horas para o nível {nome}."
+    if falta <= 30:
+        texto += " Uma pancada forte pode passar de 25 mm numa hora só."
+    return texto
+
+
 ORIENTACOES = {
     Nivel.NORMAL: "Sem risco elevado agora.",
     Nivel.OBSERVACAO: "Acompanhe a previsão. Confira se o kit de 72 horas está em dia.",
