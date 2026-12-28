@@ -83,6 +83,18 @@ Quem mantém o painel edita o arquivo pelo próprio GitHub, e a próxima atualiz
 
 [Open-Meteo](https://open-meteo.com/): gratuito, sem chave, com histórico e previsão por hora. Uma única chamada busca todos os pontos. Os pluviômetros do Cemaden são mais precisos para o observado, mas não têm API pública documentada; integrá-los está nos próximos passos.
 
+## Selo do bairro para outros sites
+
+Cada bairro tem um selo pequeno (`area/<área>-selo.html`) para a escola, a igreja ou a associação de moradores pôr no
+próprio site com um `<iframe>`. O código pronto para copiar fica na página do bairro. O selo mostra o nível, o que
+fazer e o 199, e abre a página completa ao ser tocado. Quem não segue o painel vê o aviso no site que já visita.
+
+## Achar o seu bairro
+
+Na página inicial, uma busca filtra as áreas pelo nome do bairro ou da cidade (sem ligar para acento), e o painel
+lembra o último bairro aberto neste aparelho e o mostra no topo com o nível atual. Os atalhos ficam separados em
+antes da chuva, chovendo e depois.
+
 ## Alerta no padrão CAP
 
 Para cada área em Atenção ou mais, o painel grava `cap/<área>.xml` no formato CAP 1.2 (Common Alerting Protocol, da

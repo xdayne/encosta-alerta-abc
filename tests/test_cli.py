@@ -85,7 +85,10 @@ def test_fluxo_completo_avisa_so_quando_sobe(tmp_path, monkeypatch, chamadas):
     assert (tmp_path / "site/simulado.html").exists() and 'href="simulado.html"' in painel
     assert (tmp_path / "site/relato.html").exists() and 'href="relato.html"' in painel
     assert "serviceWorker" in painel and (tmp_path / "site/sw.js").exists()
-    paginas = sorted(p.name for p in (tmp_path / "site/area").glob("*.html"))
+    todas = sorted(p.name for p in (tmp_path / "site/area").glob("*.html"))
+    # o selo vai dentro do site de outra pessoa: sem service worker e sem link no painel
+    paginas = [p for p in todas if not p.endswith("-selo.html")]
+    assert sorted(p[:-5] + "-selo.html" for p in paginas) == [p for p in todas if p.endswith("-selo.html")]
     assert all("../sw.js" in (tmp_path / "site/area" / p).read_text() for p in paginas)
     assert paginas and all(f'href="area/{p}"' in painel for p in paginas)
     assert all((tmp_path / f"site/alertas-{p[:-5]}.xml").exists() for p in paginas)

@@ -201,8 +201,47 @@ Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 {compartilhar}
 {_historico_html(eventos or [])}
 <p class="nao-imprimir">Siga só este bairro num leitor de RSS: <a href="../alertas-{slug}.xml">alertas-{slug}.xml</a></p>
+{secao_selo(d, url_base)}
 {cartaz}
+<script>try{{localStorage.setItem("meu-bairro",JSON.stringify({{href:"area/{slug}.html"}}))}}catch(e){{}}</script>
 </main></body></html>"""
+
+
+def codigo_selo(d: dict, url_base: str = "") -> str:
+    """Código HTML para pôr o selo do bairro no site da escola, da igreja ou da associação."""
+    base = url_base.rstrip("/") + "/" if url_base else ""
+    titulo = f"Nível de risco de deslizamento: {d['nome']} ({d['cidade']})"
+    return (
+        f'<iframe src="{base}area/{_slug(d["id"])}-selo.html" title="{escape(titulo)}" '
+        'width="320" height="130" style="border:0;max-width:100%" loading="lazy"></iframe>'
+    )
+
+
+def secao_selo(d: dict, url_base: str = "") -> str:
+    return (
+        '<details class="nao-imprimir"><summary>Pôr este aviso no site da escola, igreja ou associação</summary>'
+        "<p>Copie o código abaixo e cole no site. Toda vez que alguém abre o site, o selo mostra o nível mais recente.</p>"
+        f'<label for="codigo-selo">Código do selo</label><textarea id="codigo-selo" readonly rows="4" '
+        f'style="width:100%;font:inherit">{escape(codigo_selo(d, url_base))}</textarea>'
+        f'<p>Ver o selo: <a href="{_slug(d["id"])}-selo.html">{_slug(d["id"])}-selo.html</a></p></details>'
+    )
+
+
+def pagina_selo(d: dict, agora: datetime, url_base: str = "") -> str:
+    """Selo pequeno do bairro, feito para ficar dentro de um iframe em outro site."""
+    slug = _slug(d["id"])
+    pagina = f"{url_base.rstrip('/')}/area/{slug}.html" if url_base else f"{slug}.html"
+    destaque = d["valor"] >= 2  # Atenção ou mais: fundo na cor do nível
+    claro = d["valor"] >= 4  # só o vermelho do Alerta máximo pede texto branco (contraste)
+    return f"""<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(d["nome"])}: {escape(d["nivel"])} · Encosta Alerta ABC</title>
+<style>body{{margin:0;font:15px/1.35 system-ui,sans-serif}} a{{display:block;text-decoration:none;color:{"#fff" if claro else "#111"};
+background:{d["cor"] if destaque else "#f6f7f8"};border-left:12px solid {d["cor"]};border-radius:8px;padding:10px 12px}}
+h1{{font-size:1.25rem;margin:0}} small{{display:block;margin-top:4px}}</style></head>
+<body><main><a href="{escape(pagina)}" target="_top"><span>{escape(d["nome"])} ({escape(d["cidade"])})</span>
+<h1>{escape(d["nivel"])}</h1><span>{escape(ORIENTACOES_POR_VALOR[d["valor"]])}</span>
+<small>Encosta Alerta ABC · {agora.strftime("%d/%m %H:%M")} · Emergência 199</small></a></main></body></html>"""
 
 
 SW_JS = """// Funciona sem internet: guarda a última versão de cada página visitada.
@@ -414,6 +453,7 @@ def montar(
             ),
             encoding="utf-8",
         )
+        (destino / "area" / f"{slug}-selo.html").write_text(pagina_selo(d, agora, url_base), encoding="utf-8")
         (destino / f"alertas-{slug}.xml").write_text(
             feed_atom(
                 [d], agora, minimo=1, titulo=f"{d['nome']} ({d['cidade']})", arquivo=f"alertas-{slug}.xml"
@@ -451,6 +491,10 @@ li{{padding:10px 12px;margin:8px 0;background:#f6f7f8;border-radius:8px}} .nivel
 .v{{font-weight:800;padding:2px 6px;border-radius:4px;color:#fff}} .falso,.enganoso,.antigo{{background:#b71c1c}}
 .tabela{{overflow-x:auto}} table{{border-collapse:collapse;width:100%;font-size:.95rem}}
 th,td{{border:1px solid #ccc;padding:4px 8px;text-align:center}} tbody th{{text-align:left}} caption{{text-align:left;color:#444}}
+.guias{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}} .guias h2{{font-size:1.1rem;margin:12px 0 0}}
+.links li{{background:none;padding:6px 0;margin:0;border-bottom:1px solid #e3e3e3;border-radius:0}}
+#busca{{font:inherit;padding:10px;border:2px solid #555;border-radius:8px;width:100%;box-sizing:border-box;margin:4px 0 8px}}
+label[for=busca]{{font-weight:700}}
 .verdadeiro{{background:#2e7d32}} footer{{font-size:.85rem;color:#444;padding:16px;text-align:center}}
 </style></head><body>
 <header><h1>Encosta Alerta ABC</h1>
@@ -459,21 +503,44 @@ para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
 {botao_ouvir(boletim_radio(dados, agora)).replace("🔊 Ouvir", "🔊 Ouvir o boletim")}
-<p><a href="kit.html">Monte seu kit de 72 horas</a>: lista para marcar o que já tem pronto.
-<a href="plano.html">Combine o plano de saída da família</a>: quem faz o quê e para onde ir.
-<a href="pluviometro.html">Meça a chuva no seu quintal</a> com uma garrafa PET.
-<a href="simulado.html">Treine a saída com cronômetro</a>.
-<a href="vizinhos.html">Anote os vizinhos que precisam de ajuda para sair</a>.
-Saiu de casa? <a href="volta.html">Veja quando é seguro voltar</a>.
-Choveu forte? <a href="sinais.html">Confira os sinais de alerta no seu terreno</a>
-e <a href="relato.html">monte o relato para a Defesa Civil</a>.
-Rádio comunitária ou igreja? <a href="boletim.txt">Boletim pronto para ler no ar</a>.</p>
+<p id="meu-bairro" class="orientacao" hidden></p>
+<div class="guias">
+<section><h2>Antes da chuva</h2><ul class="links">
+<li><a href="kit.html">Monte o kit de 72 horas</a></li>
+<li><a href="plano.html">Combine o plano de saída da família</a></li>
+<li><a href="simulado.html">Treine a saída com cronômetro</a></li>
+<li><a href="vizinhos.html">Anote os vizinhos que precisam de ajuda</a></li>
+</ul></section>
+<section><h2>Chovendo</h2><ul class="links">
+<li><a href="pluviometro.html">Meça a chuva com uma garrafa PET</a></li>
+<li><a href="sinais.html">Confira os sinais no seu terreno</a></li>
+<li><a href="relato.html">Monte o relato para a Defesa Civil</a></li>
+</ul></section>
+<section><h2>Depois</h2><ul class="links">
+<li><a href="volta.html">Veja quando é seguro voltar para casa</a></li>
+<li><a href="boletim.txt">Boletim para ler na rádio ou na igreja</a></li>
+</ul></section>
+</div>
 <div id="mapa" role="img" aria-label="Mapa das áreas monitoradas coloridas pelo nível de risco">{mapa_svg(dados)}</div>
 {_tabela_cidades(dados)}
-<h2>Áreas monitoradas</h2><ul>{linhas}</ul>
+<h2>Áreas monitoradas</h2>
+<label for="busca">Procure seu bairro ou cidade</label>
+<input id="busca" type="search" autocomplete="off" placeholder="Ex.: Montanhão, Mauá">
+<p id="busca-vazia" hidden>Nenhuma área com esse nome. Talvez seu bairro ainda não seja monitorado.</p>
+<ul id="areas">{linhas}</ul>
 <h2>Boatos checados</h2><ul>{lista_boatos or "<li>Nenhum boato registrado.</li>"}</ul>
 </main>
 <footer>Chuva: Open-Meteo. Limiares iniciais: Mendes et al. (2020), USP. Código aberto.</footer>
+<script>
+const busca=document.getElementById("busca"),itens=[...document.querySelectorAll("#areas li")];
+const tira=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+busca.addEventListener("input",()=>{{const q=tira(busca.value.trim());let n=0;
+ itens.forEach(li=>{{const ok=!q||tira(li.textContent).includes(q);li.hidden=!ok;n+=ok;}});
+ document.getElementById("busca-vazia").hidden=n>0;}});
+try{{const m=JSON.parse(localStorage.getItem("meu-bairro")||"null");if(m){{const a=itens.find(li=>li.querySelector("a").getAttribute("href")===m.href);
+ if(a){{const p=document.getElementById("meu-bairro");p.hidden=false;
+ p.innerHTML=`Seu bairro: <a href="${{m.href}}">${{a.querySelector("strong").textContent}}</a>, ${{a.querySelector(".nivel").textContent}}.`;}}}}}}catch(e){{}}
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}})[c]);
