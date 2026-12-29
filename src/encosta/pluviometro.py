@@ -74,7 +74,7 @@ table{{border-collapse:collapse;width:100%}} th,td{{text-align:left;padding:6px 
 <h2>Como montar</h2>
 <ol>{passos}</ol>
 <p>1 cm de água na garrafa = 10 mm de chuva. Medida caseira não substitui o alerta oficial: cadastre seu CEP
-enviando SMS para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p>
+enviando SMS para 40199. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>.</p>
 </main>
 <script>
 const LIMITES={limites};

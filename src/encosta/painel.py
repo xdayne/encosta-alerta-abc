@@ -15,6 +15,7 @@ from .apoio import Ponto, secao_apoio
 from .areas import Area
 from .boatos import VEREDITOS, Boato
 from .cap import alerta_cap
+from .contatos import vcard
 from .kit import pagina_kit
 from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
@@ -196,7 +197,7 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <strong>{d["previsto_24h"]:.0f} mm</strong>.
 <small>(1 mm de chuva é 1 litro de água em cada metro quadrado de chão.)</small></p>
 {_margem_html(d)}
-<p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: Defesa Civil 199, Bombeiros 193.
+<p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 <p class="nao-imprimir">Choveu forte? <a href="../sinais.html">Confira os sinais de alerta no seu terreno</a>.</p>
 {secao_apoio(d["lat"], d["lon"], apoio) if apoio else ""}
@@ -255,7 +256,7 @@ SW_JS = """// Funciona sem internet: guarda a última versão de cada página vi
 // Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
 const CACHE = "encosta-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html", "simulado.html", "relato.html"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html", "simulado.html", "relato.html", "contatos.vcf"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -419,6 +420,7 @@ def montar(
     ]
     dados.sort(key=lambda d: (-d["valor"], d["cidade"], d["nome"]))
     (destino / "alertas.xml").write_text(feed_atom(dados, agora), encoding="utf-8")
+    (destino / "contatos.vcf").write_bytes(vcard().encode("utf-8"))
     (destino / "kit.html").write_text(
         pagina_kit().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
@@ -507,13 +509,14 @@ label[for=busca]{{font-weight:700}}
 </style></head><body>
 <header><h1>Encosta Alerta ABC</h1>
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Não substitui os alertas oficiais: cadastre seu CEP enviando SMS
-para 40199. Emergência: Defesa Civil 199, Bombeiros 193.</p></header>
+para 40199. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>.</p></header>
 <main>
 <p class="orientacao">{escape(orientacao)}</p>
 {botao_ouvir(boletim_radio(dados, agora)).replace("🔊 Ouvir", "🔊 Ouvir o boletim")}
 <p id="meu-bairro" class="orientacao" hidden></p>
 <div class="guias">
 <section><h2>Antes da chuva</h2><ul class="links">
+<li><a href="contatos.vcf" download>Salve os telefones de emergência no celular</a></li>
 <li><a href="kit.html">Monte o kit de 72 horas</a></li>
 <li><a href="plano.html">Combine o plano de saída da família</a></li>
 <li><a href="simulado.html">Treine a saída com cronômetro</a></li>

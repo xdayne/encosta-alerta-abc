@@ -115,3 +115,12 @@ def test_aviso_de_volta_ao_normal(tmp_path):
     )
     assert len(msgs) == 1
     assert "baixou de Alerta para Normal" in msgs[0]
+
+
+def test_site_traz_contatos_e_telefones_que_ligam(tmp_path):
+    cli.executar(args(tmp_path, sem_envio=True), cliente_com([[0.0] * 96] * 4), AGORA)
+    site = tmp_path / "site"
+    assert (site / "contatos.vcf").read_bytes().startswith(b"BEGIN:VCARD\r\n")
+    index = (site / "index.html").read_text(encoding="utf-8")
+    assert 'href="contatos.vcf" download' in index and 'href="tel:199"' in index
+    assert '"contatos.vcf"' in (site / "sw.js").read_text(encoding="utf-8")

@@ -97,7 +97,7 @@ input{{width:24px;height:24px}}
 <p>As fotos e o laudo da Defesa Civil ajudam a pedir aluguel social e, quando a cidade tem situação de
 emergência reconhecida, o saque do FGTS por calamidade.</p>
 <ol>{fotos}</ol>
-<p>Emergência: Defesa Civil 199, Bombeiros 193, SAMU 192.</p>
+<p>Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>, <a href="tel:192">SAMU 192</a>.</p>
 </main>
 <script>
 const M={mensagens};

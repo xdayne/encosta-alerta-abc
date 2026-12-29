@@ -36,6 +36,8 @@ O Telegram recebe mensagem só quando o nível **sobe para Atenção ou mais**, 
 
 **Funciona sem internet:** cada página visitada fica guardada no celular. Se a rede cair na chuva forte, o painel, a página do bairro e o kit continuam abrindo, com o aviso "mostrando a última atualização guardada".
 
+**Telefones de emergência no celular** (`contatos.vcf`): um toque no painel baixa um arquivo de contatos que o Android e o iPhone abrem na agenda, com Defesa Civil 199, Bombeiros 193, SAMU 192, Polícia 190 e o SMS 40199 para alertas, todos começando por "Emergência" para achar fácil. Só números nacionais, que não mudam de uma cidade para outra. Os telefones citados nas páginas agora ligam com um toque.
+
 O painel também tem a página **Kit de 72 horas** (`kit.html`): a lista da mochila de emergência para marcar o que já está pronto, salva só no celular e com versão para imprimir.
 
 O painel também publica `alertas.xml` (feed Atom com as áreas em Atenção ou mais), para quem prefere seguir por leitor de RSS, e `dados.json` com todas as áreas, para rádios comunitárias, escolas e sites da prefeitura reaproveitarem.

@@ -106,7 +106,7 @@ button{{font:inherit;padding:10px 16px;min-height:44px}}
 O que você escrever fica salvo só neste celular. Imprima e cole na geladeira.</p>
 <form id="plano">{grupos}</form>
 <p class="salvo nao-imprimir" id="estado" role="status">Nada preenchido ainda.</p>
-<p>Ensaie a saída uma vez com todo mundo, inclusive à noite. Emergência: Defesa Civil 199, Bombeiros 193.
+<p>Ensaie a saída uma vez com todo mundo, inclusive à noite. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>.
 Cadastre seu CEP para alertas por SMS: envie o CEP para 40199.</p>
 <p class="nao-imprimir"><button type="button" onclick="window.print()">Imprimir o plano</button>
 <a href="kit.html">Montar o kit de 72 horas</a></p>

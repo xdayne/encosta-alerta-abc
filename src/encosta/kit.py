@@ -85,7 +85,7 @@ Marque o que já tem: fica salvo só neste celular.</p>
 <p class="progresso" id="progresso" role="status">0 de {n} itens prontos</p>
 {"".join(grupos)}
 <p>Revise a cada 6 meses: validade da comida e dos remédios, pilhas e roupas das crianças.
-Emergência: Defesa Civil 199, Bombeiros 193.</p>
+Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>.</p>
 <p class="nao-imprimir"><button type="button" onclick="window.print()">Imprimir a lista</button></p>
 </main>
 <script>
