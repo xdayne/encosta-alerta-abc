@@ -36,6 +36,8 @@ O Telegram recebe mensagem só quando o nível **sobe para Atenção ou mais**, 
 
 **Funciona sem internet:** cada página visitada fica guardada no celular. Se a rede cair na chuva forte, o painel, a página do bairro e o kit continuam abrindo, com o aviso "mostrando a última atualização guardada".
 
+**Chuva dia a dia** (na página de cada bairro): as 72 horas que contam para o risco aparecem separadas em anteontem, ontem e últimas 24 horas, mais a previsão das próximas 24, com o número escrito em cada barra. Uma frase resume o desenho ("A chuva está aumentando e deve continuar", "A chuva parou, mas o solo continua molhado"), porque 72 mm que já passaram e 72 mm caindo agora pedem decisões diferentes.
+
 **Telefones de emergência no celular** (`contatos.vcf`): um toque no painel baixa um arquivo de contatos que o Android e o iPhone abrem na agenda, com Defesa Civil 199, Bombeiros 193, SAMU 192, Polícia 190 e o SMS 40199 para alertas, todos começando por "Emergência" para achar fácil. Só números nacionais, que não mudam de uma cidade para outra. Os telefones citados nas páginas agora ligam com um toque.
 
 O painel também tem a página **Kit de 72 horas** (`kit.html`): a lista da mochila de emergência para marcar o que já está pronto, salva só no celular e com versão para imprimir.

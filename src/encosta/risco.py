@@ -41,6 +41,7 @@ class Avaliacao:
     acumulado_72h: float
     previsto_24h: float
     motivo: str
+    por_dia: tuple[float, float, float, float] | None = None
 
 
 def classificar(acum72: float, prev24: float, limiares: dict[str, float] | None = None) -> Avaliacao:

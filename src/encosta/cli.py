@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -77,7 +78,9 @@ def executar(
         print(f"Erro: {e}", file=sys.stderr)
         return 1
     avaliacoes = {
-        a.id: classificar(s.acumulado(agora), s.previsto(agora), a.limiares)
+        a.id: replace(
+            classificar(s.acumulado(agora), s.previsto(agora), a.limiares), por_dia=s.por_dia(agora)
+        )
         for a, s in zip(lista, series, strict=True)
     }
     caminho_estado = Path(args.estado)

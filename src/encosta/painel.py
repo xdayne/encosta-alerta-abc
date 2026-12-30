@@ -16,6 +16,7 @@ from .areas import Area
 from .boatos import VEREDITOS, Boato
 from .cap import alerta_cap
 from .contatos import vcard
+from .grafico import barras_chuva
 from .kit import pagina_kit
 from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
@@ -184,6 +185,8 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 .botao-wpp{{display:inline-block;background:#0b6b3a;color:#fff;font-weight:700;padding:12px 18px;border-radius:8px;text-decoration:none}}
 .compartilhar pre{{white-space:pre-wrap;background:#f6f7f8;padding:10px;border-radius:8px;font:inherit}}
 .ouvir{{font:inherit;font-weight:700;padding:10px 16px;min-height:44px}}
+.chuva-dias ul{{list-style:none;padding:0}} .chuva-dias li{{margin:8px 0}} .barra{{display:block;height:14px;background:#0b4fb3;border-radius:4px;min-width:2px}}
+.barra.prevista{{background:repeating-linear-gradient(45deg,#0b4fb3 0 6px,#9db8e0 6px 12px)}}
 .historico{{list-style:none;padding:0}} .historico li{{padding:6px 0;border-top:1px solid #ddd}}
 @media print{{.nao-imprimir{{display:none}}}}
 </style></head><body><main>
@@ -197,6 +200,7 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <strong>{d["previsto_24h"]:.0f} mm</strong>.
 <small>(1 mm de chuva é 1 litro de água em cada metro quadrado de chão.)</small></p>
 {_margem_html(d)}
+{barras_chuva(d.get("por_dia"))}
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 <p class="nao-imprimir">Choveu forte? <a href="../sinais.html">Confira os sinais de alerta no seu terreno</a>.</p>
@@ -412,6 +416,7 @@ def montar(
             "valor": int(avaliacoes[a.id].nivel),
             "acumulado_72h": avaliacoes[a.id].acumulado_72h,
             "previsto_24h": avaliacoes[a.id].previsto_24h,
+            "por_dia": avaliacoes[a.id].por_dia,
             "motivo": avaliacoes[a.id].motivo,
             "geometria": a.geometria,
             "limiares": a.limiares,

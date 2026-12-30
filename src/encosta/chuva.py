@@ -26,6 +26,16 @@ class Serie:
     def acumulado(self, agora: datetime, horas: int = 72) -> float:
         return self.soma(agora - timedelta(hours=horas), agora)
 
+    def por_dia(self, agora: datetime) -> tuple[float, float, float, float]:
+        """Anteontem, ontem e últimas 24 h (as 72 h do risco) e a previsão das próximas 24 h."""
+        d = timedelta(hours=24)
+        return (
+            self.soma(agora - 3 * d, agora - 2 * d),
+            self.soma(agora - 2 * d, agora - d),
+            self.soma(agora - d, agora),
+            self.soma(agora, agora + d),
+        )
+
     def previsto(self, agora: datetime, horas: int = 24) -> float:
         return self.soma(agora, agora + timedelta(hours=horas))
 
