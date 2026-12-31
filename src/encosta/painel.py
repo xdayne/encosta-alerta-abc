@@ -166,7 +166,7 @@ def pagina_area(
     compartilhar = (
         f'<section class="nao-imprimir compartilhar"><h2>Avisar os vizinhos</h2>'
         f'<p><a class="botao-wpp" href="{escape(link_whatsapp(mensagem))}" rel="noopener" target="_blank">'
-        f"Mandar no WhatsApp</a></p>"
+        f"Mandar no WhatsApp <small>(abre o WhatsApp)</small></a></p>"
         f"<details><summary>Ver a mensagem (para copiar em SMS ou outro app)</summary>"
         f"<pre>{escape(mensagem)}</pre></details></section>"
         if d["valor"] >= 1
