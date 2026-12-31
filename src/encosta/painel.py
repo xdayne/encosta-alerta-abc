@@ -200,7 +200,7 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 <strong>{d["previsto_24h"]:.0f} mm</strong>.
 <small>(1 mm de chuva é 1 litro de água em cada metro quadrado de chão.)</small></p>
 {_margem_html(d)}
-{barras_chuva(d.get("por_dia"))}
+{barras_chuva(d.get("por_dia"), d.get("quando", ""))}
 <p>Atualizado em {agora.strftime("%d/%m/%Y às %H:%M")}. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:193">Bombeiros 193</a>.
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 <p class="nao-imprimir">Choveu forte? <a href="../sinais.html">Confira os sinais de alerta no seu terreno</a>.</p>
@@ -417,6 +417,7 @@ def montar(
             "acumulado_72h": avaliacoes[a.id].acumulado_72h,
             "previsto_24h": avaliacoes[a.id].previsto_24h,
             "por_dia": avaliacoes[a.id].por_dia,
+            "quando": avaliacoes[a.id].quando,
             "motivo": avaliacoes[a.id].motivo,
             "geometria": a.geometria,
             "limiares": a.limiares,

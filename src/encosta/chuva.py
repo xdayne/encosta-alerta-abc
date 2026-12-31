@@ -36,6 +36,27 @@ class Serie:
             self.soma(agora, agora + d),
         )
 
+    def quando(self, agora: datetime, minimo: float = 1.0) -> str:
+        """Diz se está chovendo ou a que horas a chuva deve começar nas próximas 24 h.
+
+        No Open-Meteo, o valor de cada hora é a chuva da hora anterior: o valor das 16h caiu
+        entre 15h e 16h, então a chuva "começa" uma hora antes do rótulo.
+        """
+        pares = list(zip(self.horas, self.mm, strict=True))
+        ultima = [v for h, v in pares if agora - timedelta(hours=1) < h <= agora]
+        if ultima and ultima[-1] >= minimo:
+            return "Está chovendo agora."
+        for h, v in pares:
+            if agora < h <= agora + timedelta(hours=24) and v >= minimo:
+                inicio = h - timedelta(hours=1)
+                dia = "hoje" if inicio.date() == agora.date() else "amanhã"
+                hora = {0: "da meia-noite", 1: "da 1h", 12: "do meio-dia"}.get(
+                    inicio.hour, f"das {inicio.hour}h"
+                )
+                verbo = "voltar" if self.soma(agora - timedelta(hours=24), agora) >= minimo else "começar"
+                return f"A chuva deve {verbo} por volta {hora} de {dia}."
+        return ""
+
     def previsto(self, agora: datetime, horas: int = 24) -> float:
         return self.soma(agora, agora + timedelta(hours=horas))
 

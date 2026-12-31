@@ -28,7 +28,7 @@ def leitura(por_dia: tuple[float, float, float, float]) -> str:
     return "A chuva está diminuindo."
 
 
-def barras_chuva(por_dia: tuple[float, float, float, float] | None) -> str:
+def barras_chuva(por_dia: tuple[float, float, float, float] | None, quando: str = "") -> str:
     if not por_dia:
         return ""
     maximo = max(max(por_dia), 1.0)
@@ -40,8 +40,9 @@ def barras_chuva(por_dia: tuple[float, float, float, float] | None) -> str:
             f'<li><span class="dia">{escape(rotulo)}: <strong>{mm:.0f} mm</strong></span>'
             f'<span class="{classe}" style="width:{largura}%" aria-hidden="true"></span></li>'
         )
+    extra = f" <strong>{escape(quando)}</strong>" if quando else ""
     return (
         '<section class="chuva-dias" aria-labelledby="t-chuva-dias">'
         '<h2 id="t-chuva-dias">Chuva dia a dia</h2>'
-        f"<p>{escape(leitura(por_dia))}</p><ul>{''.join(itens)}</ul></section>"
+        f"<p>{escape(leitura(por_dia))}{extra}</p><ul>{''.join(itens)}</ul></section>"
     )

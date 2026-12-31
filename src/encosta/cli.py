@@ -79,7 +79,9 @@ def executar(
         return 1
     avaliacoes = {
         a.id: replace(
-            classificar(s.acumulado(agora), s.previsto(agora), a.limiares), por_dia=s.por_dia(agora)
+            classificar(s.acumulado(agora), s.previsto(agora), a.limiares),
+            por_dia=s.por_dia(agora),
+            quando=s.quando(agora),
         )
         for a, s in zip(lista, series, strict=True)
     }

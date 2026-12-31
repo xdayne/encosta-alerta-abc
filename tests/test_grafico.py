@@ -25,3 +25,19 @@ def test_barras_com_numero_escrito_e_previsao_diferente():
     assert "Últimas 24 horas: <strong>40 mm</strong>" in h and 'style="width:100%"' in h
     assert 'class="barra prevista" style="width:12%"' in h and 'aria-hidden="true"' in h
     assert barras_chuva(None) == ""
+
+
+def test_quando_a_chuva_comeca():
+    agora = datetime(2026, 12, 31, 12)
+    horas = [agora - timedelta(hours=72) + timedelta(hours=i) for i in range(97)]
+
+    def serie(chuva: dict[int, float]) -> Serie:
+        # chave = horas a partir de agora (0 = agora)
+        return Serie(horas, [chuva.get(i - 72, 0.0) for i in range(97)])
+
+    assert serie({4: 3.0}).quando(agora) == "A chuva deve começar por volta das 15h de hoje."
+    assert serie({14: 2.0}).quando(agora) == "A chuva deve começar por volta da 1h de amanhã."
+    assert serie({0: 5.0, 3: 1.0}).quando(agora) == "Está chovendo agora."
+    assert serie({2: 0.4}).quando(agora) == ""
+    assert serie({-5: 3.0, 4: 3.0}).quando(agora) == "A chuva deve voltar por volta das 15h de hoje."
+    assert "<strong>Está chovendo agora.</strong>" in barras_chuva((1, 1, 1, 1), "Está chovendo agora.")
