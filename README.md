@@ -1,5 +1,7 @@
 # Encosta Alerta ABC
 
+**Use agora:** https://xdayne.github.io/encosta-alerta-abc/
+
 [![CI](https://github.com/xdayne/encosta-alerta-abc/actions/workflows/ci.yml/badge.svg)](https://github.com/xdayne/encosta-alerta-abc/actions/workflows/ci.yml)
 
 Painel e bot que cruzam a **chuva acumulada nas últimas 72 horas** e a **prevista para as próximas 24** com as **áreas de risco de deslizamento** do ABC Paulista, e avisam por Telegram quando o nível de uma área sobe. Junto, um mural de **boatos checados** para combater vídeos antigos de enchente que circulam como se fossem de hoje.
