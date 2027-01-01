@@ -66,12 +66,33 @@ def _serie(bloco: dict) -> Serie:
     return Serie([datetime.fromisoformat(t) for t in h["time"]], [float(v or 0) for v in h["precipitation"]])
 
 
+GRADE = 0.01  # graus, cerca de 1,1 km; a previsão do Open-Meteo não distingue menos que isso
+
+
+def celula(p: tuple[float, float]) -> tuple[float, float]:
+    return round(round(p[0] / GRADE) * GRADE, 4), round(round(p[1] / GRADE) * GRADE, 4)
+
+
+def agrupar(pontos: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Células distintas, na ordem em que aparecem."""
+    return list(dict.fromkeys(celula(p) for p in pontos))
+
+
 def buscar(
     pontos: list[tuple[float, float]], cliente: httpx.Client | None = None, tentativas: int = 3
 ) -> list[Serie]:
-    """Uma chamada para todos os pontos. Horários no fuso de São Paulo, sem informação de fuso."""
+    """Uma chamada para todos os pontos. Horários no fuso de São Paulo, sem informação de fuso.
+
+    Pontos a menos de ~1 km um do outro (mesma célula de 0,01°) caem no mesmo quadrado do
+    modelo de previsão, então são pedidos uma vez só e a série é repetida para cada um.
+    """
     if not pontos:
         return []
+    unicos = agrupar(pontos)
+    if len(unicos) < len(pontos):
+        series = buscar(list(unicos), cliente, tentativas)
+        por_celula = dict(zip(unicos, series, strict=True))
+        return [por_celula[celula(p)] for p in pontos]
     http = cliente or httpx.Client(timeout=30)
     params = {
         "latitude": ",".join(f"{p[0]:.4f}" for p in pontos),

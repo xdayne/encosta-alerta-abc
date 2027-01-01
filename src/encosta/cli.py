@@ -32,13 +32,39 @@ def mensagem(area: mod_areas.Area, antes: Nivel, av: Avaliacao) -> str:
 def mudancas(
     lista: list[mod_areas.Area], avaliacoes: dict[str, Avaliacao], anterior: dict[str, int]
 ) -> list[str]:
-    """Avisa quando o nível sobe, e quando volta ao normal depois de Atenção ou mais."""
-    msgs = []
+    """Avisa quando o nível sobe, e quando volta ao normal depois de Atenção ou mais.
+
+    Com muitas áreas mudando na mesma hora (chuva forte na região toda), junta os avisos
+    num resumo por cidade e nível, para o canal não receber dezenas de mensagens seguidas.
+    """
+    mudou = []
     for a in lista:
         antes = Nivel(anterior.get(a.id, 0))
         agora = avaliacoes[a.id].nivel
         if agora > antes and agora >= Nivel.ATENCAO or (agora == Nivel.NORMAL and antes >= Nivel.ATENCAO):
-            msgs.append(mensagem(a, antes, avaliacoes[a.id]))
+            mudou.append((a, antes, avaliacoes[a.id]))
+    if len(mudou) <= MAX_AVISOS_SEPARADOS:
+        return [mensagem(a, antes, av) for a, antes, av in mudou]
+    return resumo(mudou)
+
+
+MAX_AVISOS_SEPARADOS = 5
+MAX_NOMES = 12
+
+
+def resumo(mudou: list[tuple[mod_areas.Area, Nivel, Avaliacao]]) -> list[str]:
+    grupos: dict[tuple[str, Nivel], list[str]] = {}
+    for a, _antes, av in mudou:
+        grupos.setdefault((a.cidade, av.nivel), []).append(a.nome)
+    msgs = []
+    for (cidade, nivel), nomes in sorted(grupos.items(), key=lambda g: (-g[0][1], g[0][0])):
+        n = len(nomes)
+        quais = "; ".join(nomes[:MAX_NOMES]) + (f"; e mais {n - MAX_NOMES}" if n > MAX_NOMES else "")
+        if nivel == Nivel.NORMAL:
+            titulo = f"[NORMAL] {n} área(s) de {cidade} voltaram ao normal"
+        else:
+            titulo = f"[{nivel.rotulo.upper()}] {n} área(s) de {cidade} subiram para {nivel.rotulo}"
+        msgs.append(f"{titulo}\n{quais}.\n\n{ORIENTACOES[nivel]}")
     return msgs
 
 
@@ -91,6 +117,7 @@ def executar(
 
     caminho_hist = caminho_estado.parent / "historico.json"
     historico = json.loads(caminho_hist.read_text()) if caminho_hist.exists() else {}
+    historico = {k: v for k, v in historico.items() if k in avaliacoes}  # áreas que saíram do mapa
     historico = atualizar_historico(historico, avaliacoes, anterior, agora)
 
     montar(lista, avaliacoes, boatos, agora, Path(args.saida), historico, apoio)

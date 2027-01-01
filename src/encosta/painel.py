@@ -337,6 +337,48 @@ def resumo_cidades(dados: list[dict]) -> list[dict]:
     return sorted(cidades.values(), key=lambda c: (-c["pior"], -sum(c["niveis"][1:]), c["cidade"]))
 
 
+MAX_LISTA_COMPLETA = 30
+
+
+def _item_area(d: dict, motivo: bool = True) -> str:
+    texto = f" · {escape(d['motivo'])}" if motivo else ""
+    return (
+        f'<li style="border-left:8px solid {d["cor"]}"><a href="area/{_slug(d["id"])}.html">'
+        f"<strong>{escape(d['nome'])}</strong></a> · {escape(d['cidade'])}"
+        f'<br><span class="nivel">{d["nivel"]}</span>{texto}</li>'
+    )
+
+
+def lista_areas(dados: list[dict]) -> str:
+    """Lista da página inicial.
+
+    Com poucas áreas, mostra todas com o motivo. Com muitas (os setores oficiais passam de 200),
+    as áreas em Atenção ou mais ficam abertas no topo e as outras ficam recolhidas por cidade,
+    para a pessoa não rolar dezenas de telas até achar o próprio bairro. A busca abre as caixas.
+    """
+    if len(dados) <= MAX_LISTA_COMPLETA:
+        return '<ul class="areas">' + "".join(_item_area(d) for d in dados) + "</ul>"
+    urgentes = [d for d in dados if d["valor"] >= 2]
+    calmas: dict[str, list[dict]] = {}
+    for d in dados:
+        if d["valor"] < 2:
+            calmas.setdefault(d["cidade"], []).append(d)
+    partes = []
+    if urgentes:
+        partes.append('<ul class="areas">' + "".join(_item_area(d) for d in urgentes) + "</ul>")
+    else:
+        partes.append('<p class="sem-urgencia">Nenhuma área em Atenção ou acima agora.</p>')
+    for cidade in sorted(calmas):
+        grupo = calmas[cidade]
+        partes.append(
+            f'<details class="cidade-areas"><summary>{escape(cidade)}: {len(grupo)} área(s) em '
+            f'Normal ou Observação</summary><ul class="areas">'
+            + "".join(_item_area(d, motivo=False) for d in grupo)
+            + "</ul></details>"
+        )
+    return "".join(partes)
+
+
 def _tabela_cidades(dados: list[dict]) -> str:
     cab = "".join(f'<th scope="col">{r}</th>' for r in ROTULOS)
     linhas = "".join(
@@ -484,12 +526,7 @@ def montar(
         json.dumps({"atualizado": agora.isoformat(), "areas": dados}, ensure_ascii=False), encoding="utf-8"
     )
 
-    linhas = "".join(
-        f'<li style="border-left:8px solid {d["cor"]}"><a href="area/{_slug(d["id"])}.html">'
-        f"<strong>{escape(d['nome'])}</strong></a> · {escape(d['cidade'])}"
-        f'<br><span class="nivel">{d["nivel"]}</span> · {escape(d["motivo"])}</li>'
-        for d in dados
-    )
+    linhas = lista_areas(dados)
     pior = max((avaliacoes[a.id].nivel for a in areas), default=None)
     orientacao = ORIENTACOES[pior] if pior is not None else ""
     lista_boatos = "".join(
@@ -507,6 +544,7 @@ def montar(
 body{{font-family:system-ui,sans-serif;margin:0;color:#111}} header,main{{max-width:900px;margin:0 auto;padding:12px 16px}}
 h1{{margin:8px 0 0}} #mapa{{height:420px;border-radius:10px;overflow:hidden}} .mapa-simples{{width:100%;height:100%}} ul{{list-style:none;padding:0}}
 li{{padding:10px 12px;margin:8px 0;background:#f6f7f8;border-radius:8px}} .nivel{{font-weight:700}}
+.areas{{padding:0;list-style:none}} .cidade-areas summary{{padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:8px;cursor:pointer;font-weight:700;min-height:24px}}
 .orientacao{{background:#fff4d6;padding:12px;border-radius:8px;font-weight:600}}
 .v{{font-weight:800;padding:2px 6px;border-radius:4px;color:#fff}} .falso,.enganoso,.antigo{{background:#b71c1c}}
 .tabela{{overflow-x:auto}} table{{border-collapse:collapse;width:100%;font-size:.95rem}}
@@ -549,7 +587,7 @@ para 40199. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:19
 <label for="busca">Procure seu bairro ou cidade</label>
 <input id="busca" type="search" autocomplete="off" placeholder="Ex.: Montanhão, Mauá">
 <p id="busca-vazia" hidden>Nenhuma área com esse nome. Talvez seu bairro ainda não seja monitorado.</p>
-<ul id="areas">{linhas}</ul>
+<div id="areas">{linhas}</div>
 <h2>Boatos checados</h2><ul>{lista_boatos or "<li>Nenhum boato registrado.</li>"}</ul>
 </main>
 <footer>Chuva: Open-Meteo. Limiares iniciais: Mendes et al. (2020), USP. Código aberto.</footer>
@@ -558,6 +596,8 @@ const busca=document.getElementById("busca"),itens=[...document.querySelectorAll
 const tira=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 busca.addEventListener("input",()=>{{const q=tira(busca.value.trim());let n=0;
  itens.forEach(li=>{{const ok=!q||tira(li.textContent).includes(q);li.hidden=!ok;n+=ok;}});
+ document.querySelectorAll("#areas details").forEach(dt=>{{const vis=[...dt.querySelectorAll("li")].some(li=>!li.hidden);
+  dt.hidden=!vis;dt.open=!!q&&vis;}});
  document.getElementById("busca-vazia").hidden=n>0;}});
 try{{const m=JSON.parse(localStorage.getItem("meu-bairro")||"null");if(m){{const a=itens.find(li=>li.querySelector("a").getAttribute("href")===m.href);
  if(a){{const p=document.getElementById("meu-bairro");p.hidden=false;

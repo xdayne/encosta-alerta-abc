@@ -14,7 +14,7 @@ RAIZ = Path(__file__).parent.parent
 
 def args(tmp_path, **kw):
     base = dict(
-        areas=RAIZ / "dados/areas.geojson",
+        areas=RAIZ / "tests/dados/areas-exemplo.geojson",
         boatos=RAIZ / "dados/boatos.yml",
         saida=tmp_path / "site",
         estado=tmp_path / "estado.json",
@@ -25,7 +25,7 @@ def args(tmp_path, **kw):
 
 
 def test_areas_de_exemplo_carregam():
-    lista = areas.carregar(RAIZ / "dados/areas.geojson")
+    lista = areas.carregar(RAIZ / "tests/dados/areas-exemplo.geojson")
     assert len(lista) == 4
     assert lista[3].limiares == {"atencao": 70.0}
 
@@ -107,7 +107,7 @@ def test_fluxo_completo_avisa_so_quando_sobe(tmp_path, monkeypatch, chamadas):
 def test_aviso_de_volta_ao_normal(tmp_path):
     (tmp_path / "estado.json").write_text(json.dumps({"sa-jardim-santo-andre": 3}))
     msgs = cli.mudancas(
-        areas.carregar(RAIZ / "dados/areas.geojson"),
+        areas.carregar(RAIZ / "tests/dados/areas-exemplo.geojson"),
         {
             a: cli.classificar(0, 0)
             for a in ["sbc-vila-sao-jose", "sbc-montanhao", "sa-jardim-santo-andre", "maua-jardim-zaira"]
@@ -125,3 +125,40 @@ def test_site_traz_contatos_e_telefones_que_ligam(tmp_path):
     index = (site / "index.html").read_text(encoding="utf-8")
     assert 'href="contatos.vcf" download' in index and 'href="tel:199"' in index
     assert '"contatos.vcf"' in (site / "sw.js").read_text(encoding="utf-8")
+
+
+def test_areas_oficiais_carregam():
+    lista = areas.carregar(RAIZ / "dados/areas.geojson")
+    assert len(lista) > 200
+    assert {a.cidade for a in lista} == {"Santo André", "São Bernardo do Campo", "Mauá"}
+    assert {a.grau for a in lista} == {"R3", "R4"}
+    assert all(a.geometria["type"] == "Polygon" for a in lista)
+    assert all(-23.9 < a.lat < -23.5 and -46.7 < a.lon < -46.2 for a in lista)
+
+
+def test_muitas_areas_subindo_viram_resumo_por_cidade():
+    lista = areas.carregar(RAIZ / "dados/areas.geojson")
+    forte = cli.classificar(200, 60)
+    avaliacoes = {a.id: forte for a in lista}
+    msgs = cli.mudancas(lista, avaliacoes, {})
+    assert len(msgs) == 3  # uma por cidade, todas no mesmo nível
+    sbc = next(m for m in msgs if "São Bernardo do Campo" in m)
+    n = sum(1 for a in lista if a.cidade == "São Bernardo do Campo")
+    assert f"{n} área(s) de São Bernardo do Campo subiram para {forte.nivel.rotulo}" in sbc
+    assert f"e mais {n - cli.MAX_NOMES}" in sbc
+    assert all(len(m) < 4096 for m in msgs)  # limite de uma mensagem do Telegram
+
+
+def test_poucas_areas_subindo_tem_aviso_separado():
+    lista = areas.carregar(RAIZ / "dados/areas.geojson")[:3]
+    msgs = cli.mudancas(lista, {a.id: cli.classificar(200, 60) for a in lista}, {})
+    assert len(msgs) == 3 and all(a.nome in m for a, m in zip(lista, msgs, strict=True))
+
+
+def test_historico_esquece_areas_que_sairam_do_mapa(tmp_path):
+    (tmp_path / "historico.json").write_text(
+        json.dumps({"area-antiga": [{"quando": "x", "nivel": 3, "motivo": "m"}]})
+    )
+    cli.executar(args(tmp_path, sem_envio=True), cliente_com([[0.0] * 96] * 4), AGORA)
+    hist = json.loads((tmp_path / "historico.json").read_text())
+    assert "area-antiga" not in hist and "sbc-montanhao" in hist

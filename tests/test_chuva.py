@@ -1,4 +1,5 @@
 from datetime import timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -35,3 +36,21 @@ def test_falha_levanta_erro(monkeypatch):
     http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(503)))
     with pytest.raises(ErroChuva, match="HTTP 503"):
         buscar([(-23.7, -46.5)], http)
+
+
+def test_pontos_vizinhos_pedem_uma_vez_so(chamadas):
+    # os dois primeiros ficam a ~300 m: mesma célula de 0,01°; o terceiro fica longe
+    pontos = [(-23.7001, -46.5602), (-23.7012, -46.5598), (-23.65, -46.45)]
+    series = buscar(pontos, cliente_com([[1.0] * 96, [0.0] * 96], chamadas))
+    assert len(series) == 3
+    assert series[0] is series[1]
+    assert series[2].acumulado(AGORA) == 0.0
+    assert len(chamadas) == 1
+    assert chamadas[0].url.params["latitude"] == "-23.7000,-23.6500"
+
+
+def test_areas_oficiais_cabem_em_poucas_celulas():
+    from encosta import areas
+
+    lista = areas.carregar(Path(__file__).parents[1] / "dados/areas.geojson")
+    assert len(chuva.agrupar([(a.lat, a.lon) for a in lista])) < len(lista) / 2

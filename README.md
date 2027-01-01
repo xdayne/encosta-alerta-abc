@@ -73,7 +73,21 @@ Se a Defesa Civil orientar, saia sem demora. Emergência: 199 ou 193.
 
 GeoJSON com pontos ou polígonos. Propriedades: `id`, `nome`, `cidade`, `grau` (R1 a R4) e, opcionalmente, `limiares` próprios.
 
-> **Os pontos incluídos são exemplos**, com coordenadas aproximadas de bairros citados na imprensa. Para uso real, substitua pelos polígonos oficiais dos Planos Municipais de Redução de Riscos de cada cidade.
+**As áreas são os setores oficiais de risco a escorregamento** do Instituto Geológico (SEMIL-SP), mapeamento da Região Metropolitana revisado em 2023: 221 setores de risco alto (R3) e muito alto (R4), sendo 109 em São Bernardo do Campo, 76 em Santo André e 36 em Mauá. Cada área traz o código do setor (`setor`, ex.: `SBC/002/002/ESC/R4`) e, quando o mapeamento informa, o número de moradias. Os setores R1 e R2 ficaram de fora para o painel falar de quem mais precisa.
+
+Os arquivos originais (GeoPackage, um por cidade) estão na pasta pública do Instituto Geológico no Google Drive, em "Anexo D - Arquivos SIG", subpasta "escorregamento". Para refazer a conversão quando sair uma revisão:
+
+```bash
+pip install shapely pyproj
+python scripts/importar_ig.py santo_andre.gpkg sao_bernardo.gpkg maua.gpkg > dados/areas.geojson
+```
+
+O script passa as coordenadas de SIRGAS 2000 / UTM 23S para latitude e longitude, simplifica os contornos em cerca de 2 m e evita setores repetidos (o arquivo de uma cidade traz setores vizinhos das outras). O mapeamento é um retrato de 2020 a 2023: obras ou ocupações novas podem mudar o risco, e a Defesa Civil de cada cidade tem a palavra final.
+
+Com 221 áreas, duas coisas mudaram no painel:
+
+- **A chuva é pedida por quadrado de cerca de 1 km** (0,01°), não por área. O modelo de previsão não distingue menos que isso, então setores vizinhos dividem a mesma série: são 81 pontos em vez de 221, bem dentro do limite gratuito do Open-Meteo mesmo rodando de hora em hora.
+- **Quando mais de 5 áreas mudam de nível na mesma hora**, o Telegram recebe um resumo por cidade e nível ("12 área(s) de Mauá subiram para Alerta"), em vez de dezenas de mensagens seguidas. Na página inicial, as áreas em Atenção ou acima ficam abertas no topo; as outras ficam recolhidas por cidade, e a busca de bairro abre a caixa certa.
 
 ### Boatos: `dados/boatos.yml`
 
@@ -89,7 +103,7 @@ Quem mantém o painel edita o arquivo pelo próprio GitHub, e a próxima atualiz
 
 ### Chuva
 
-[Open-Meteo](https://open-meteo.com/): gratuito, sem chave, com histórico e previsão por hora. Uma única chamada busca todos os pontos. Os pluviômetros do Cemaden são mais precisos para o observado, mas não têm API pública documentada; integrá-los está nos próximos passos.
+[Open-Meteo](https://open-meteo.com/): gratuito, sem chave, com histórico e previsão por hora. Uma única chamada busca todos os pontos, agrupados em quadrados de cerca de 1 km. Os pluviômetros do Cemaden são mais precisos para o observado, mas não têm API pública documentada; integrá-los está nos próximos passos.
 
 ## Quanto falta para o próximo nível
 

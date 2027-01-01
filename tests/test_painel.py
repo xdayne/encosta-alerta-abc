@@ -178,3 +178,46 @@ def test_ouvir_le_o_nivel_e_a_orientacao():
     assert 'data-fala="Montanhão' in pagina_area(d, agora)
     b = botao_ouvir('Fala "com" <aspas>')
     assert 'data-fala="Fala &quot;com&quot; &lt;aspas&gt;"' in b and "lang='pt-BR'" in b
+
+
+def test_lista_com_muitas_areas_recolhe_as_calmas_por_cidade():
+    from encosta.painel import MAX_LISTA_COMPLETA, lista_areas
+
+    def d(i, valor, cidade):
+        return {
+            "id": f"a{i}",
+            "nome": f"Área {i}",
+            "cidade": cidade,
+            "cor": "#000",
+            "nivel": "X",
+            "valor": valor,
+            "motivo": f"motivo {i}",
+        }
+
+    dados = [d(0, 4, "Mauá")] + [
+        d(i, 1, "Santo André" if i % 2 else "Mauá") for i in range(1, MAX_LISTA_COMPLETA + 5)
+    ]
+    html = lista_areas(dados)
+    antes, _, depois = html.partition("<details")
+    assert "Área 0" in antes and "motivo 0" in antes  # urgente fica aberta e com o motivo
+    assert html.count("<details") == 2 and "Mauá: 17 área(s) em Normal ou Observação" in html
+    assert "motivo 1" not in depois  # as calmas só mostram nome e nível
+
+
+def test_lista_com_poucas_areas_mostra_todas():
+    from encosta.painel import lista_areas
+
+    html = lista_areas(
+        [
+            {
+                "id": "a",
+                "nome": "A",
+                "cidade": "Mauá",
+                "cor": "#000",
+                "nivel": "Normal",
+                "valor": 0,
+                "motivo": "m",
+            }
+        ]
+    )
+    assert "<details" not in html and "m</li>" in html
