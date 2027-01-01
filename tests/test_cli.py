@@ -77,6 +77,7 @@ def test_fluxo_completo_avisa_so_quando_sobe(tmp_path, monkeypatch, chamadas):
     assert '<svg class="mapa-simples"' in painel
     assert (tmp_path / "site/alertas.xml").read_text().startswith("<?xml")
     assert "alertas.xml" in painel
+    assert (tmp_path / "site/alertas-oficiais.html").exists() and "alertas-oficiais.html" in painel
     assert (tmp_path / "site/kit.html").exists() and 'href="kit.html"' in painel
     assert (tmp_path / "site/plano.html").exists() and 'href="plano.html"' in painel
     assert (tmp_path / "site/pluviometro.html").exists() and 'href="pluviometro.html"' in painel

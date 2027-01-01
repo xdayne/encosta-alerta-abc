@@ -20,6 +20,7 @@ from .grafico import barras_chuva
 from .kit import pagina_kit
 from .plano import pagina_plano
 from .pluviometro import pagina_pluviometro
+from .receber import pagina_receber
 from .relato import pagina_relato
 from .risco import ORIENTACOES, Avaliacao, Nivel, margem
 from .simulado import pagina_simulado
@@ -260,7 +261,7 @@ SW_JS = """// Funciona sem internet: guarda a última versão de cada página vi
 // Rede primeiro (para ver o nível mais novo); sem rede, mostra a cópia guardada.
 const CACHE = "encosta-v1";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html", "simulado.html", "relato.html", "contatos.vcf"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "dados.json", "kit.html", "sinais.html", "plano.html", "pluviometro.html", "volta.html", "vizinhos.html", "simulado.html", "relato.html", "alertas-oficiais.html", "contatos.vcf"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -430,6 +431,9 @@ def montar(
     (destino / "kit.html").write_text(
         pagina_kit().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
+    (destino / "alertas-oficiais.html").write_text(
+        pagina_receber().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
+    )
     (destino / "plano.html").write_text(
         pagina_plano().replace("</body>", registrar_sw("sw.js") + "</body>"), encoding="utf-8"
     )
@@ -522,6 +526,7 @@ para 40199. Emergência: <a href="tel:199">Defesa Civil 199</a>, <a href="tel:19
 <p id="meu-bairro" class="orientacao" hidden></p>
 <div class="guias">
 <section><h2>Antes da chuva</h2><ul class="links">
+<li><a href="alertas-oficiais.html">Receba os alertas oficiais no celular</a></li>
 <li><a href="contatos.vcf" download>Salve os telefones de emergência no celular</a></li>
 <li><a href="kit.html">Monte o kit de 72 horas</a></li>
 <li><a href="plano.html">Combine o plano de saída da família</a></li>

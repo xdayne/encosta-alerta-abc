@@ -115,6 +115,14 @@ Atenção vira gravidade moderada, Alerta vira grave e Alerta máximo vira extre
 polígono, quando o GeoJSON tem um, ou como círculo de 500 m. Quando a área volta ao normal, o arquivo some. O texto
 deixa claro que o aviso é comunitário e não substitui o oficial (cadastre o CEP por SMS no 40199).
 
+## Receba os alertas oficiais
+
+O painel ajuda a acompanhar, mas quem manda sair de casa é a Defesa Civil, que mandou mais de 800 alertas de risco
+pelo país em 2025. `alertas-oficiais.html` é uma lista de 4 passos para fazer num dia sem chuva: deixar ligado o
+alerta de emergência do celular (cell broadcast, sem cadastro), cadastrar o CEP de casa e os de quem você cuida no SMS
+40199, e conferir o celular de quem mora junto. O que já foi feito fica marcado só no celular. Fica no topo de
+"Antes da chuva" e funciona sem internet.
+
 ## Plano de saída da família
 
 `site/plano.html` é um formulário curto para combinar, num dia sem chuva, quando sair, o ponto de encontro,
