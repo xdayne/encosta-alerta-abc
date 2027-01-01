@@ -144,7 +144,7 @@ def test_muitas_areas_subindo_viram_resumo_por_cidade():
     assert len(msgs) == 3  # uma por cidade, todas no mesmo nível
     sbc = next(m for m in msgs if "São Bernardo do Campo" in m)
     n = sum(1 for a in lista if a.cidade == "São Bernardo do Campo")
-    assert f"{n} área(s) de São Bernardo do Campo subiram para {forte.nivel.rotulo}" in sbc
+    assert f"{n} áreas de São Bernardo do Campo subiram para {forte.nivel.rotulo}" in sbc
     assert f"e mais {n - cli.MAX_NOMES}" in sbc
     assert all(len(m) < 4096 for m in msgs)  # limite de uma mensagem do Telegram
 

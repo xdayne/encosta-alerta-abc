@@ -200,7 +200,7 @@ def test_lista_com_muitas_areas_recolhe_as_calmas_por_cidade():
     html = lista_areas(dados)
     antes, _, depois = html.partition("<details")
     assert "Área 0" in antes and "motivo 0" in antes  # urgente fica aberta e com o motivo
-    assert html.count("<details") == 2 and "Mauá: 17 área(s) em Normal ou Observação" in html
+    assert html.count("<details") == 2 and "Mauá: 17 áreas em Normal ou Observação" in html
     assert "motivo 1" not in depois  # as calmas só mostram nome e nível
 
 
@@ -221,3 +221,23 @@ def test_lista_com_poucas_areas_mostra_todas():
         ]
     )
     assert "<details" not in html and "m</li>" in html
+
+
+def test_sobre_area_explica_grau_setor_e_moradias():
+    from encosta.painel import sobre_area
+
+    html = sobre_area({"grau": "R4", "setor": "SBC/002/002/ESC/R4", "moradias": 120})
+    assert "risco muito alto (R4)" in html and "setor SBC/002/002/ESC/R4" in html
+    assert "120 moradias" in html and "não muda com o tempo" in html
+    assert "1 moradia no" in sobre_area({"grau": "R3", "moradias": 1})
+    assert sobre_area({"grau": ""}) == ""
+
+
+def test_setor_e_moradias_vem_do_geojson():
+    from pathlib import Path
+
+    from encosta import areas
+
+    lista = areas.carregar(Path(__file__).parents[1] / "dados/areas.geojson")
+    a = next(x for x in lista if x.setor == "MAU/020/002/ESC/R4")
+    assert a.moradias == 525 and a.grau == "R4"

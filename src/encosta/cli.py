@@ -15,7 +15,7 @@ from . import areas as mod_areas
 from . import boatos as mod_boatos
 from .apoio import carregar as carregar_apoio
 from .chuva import ErroChuva, buscar
-from .painel import montar
+from .painel import _areas, montar
 from .risco import ORIENTACOES, Avaliacao, Nivel, classificar
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -61,9 +61,14 @@ def resumo(mudou: list[tuple[mod_areas.Area, Nivel, Avaliacao]]) -> list[str]:
         n = len(nomes)
         quais = "; ".join(nomes[:MAX_NOMES]) + (f"; e mais {n - MAX_NOMES}" if n > MAX_NOMES else "")
         if nivel == Nivel.NORMAL:
-            titulo = f"[NORMAL] {n} área(s) de {cidade} voltaram ao normal"
+            titulo = (
+                f"[NORMAL] {_areas(n)} de {cidade} voltaram ao normal"
+                if n > 1
+                else f"[NORMAL] 1 área de {cidade} voltou ao normal"
+            )
         else:
-            titulo = f"[{nivel.rotulo.upper()}] {n} área(s) de {cidade} subiram para {nivel.rotulo}"
+            verbo = "subiram" if n > 1 else "subiu"
+            titulo = f"[{nivel.rotulo.upper()}] {_areas(n)} de {cidade} {verbo} para {nivel.rotulo}"
         msgs.append(f"{titulo}\n{quais}.\n\n{ORIENTACOES[nivel]}")
     return msgs
 

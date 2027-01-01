@@ -15,6 +15,8 @@ class Area:
     grau: str = ""
     limiares: dict[str, float] = field(default_factory=dict, hash=False)
     geometria: dict = field(default_factory=dict, hash=False, compare=False)
+    setor: str = ""
+    moradias: int | None = None
 
 
 def _centro(geom: dict) -> tuple[float, float]:
@@ -50,6 +52,8 @@ def carregar(caminho: str | Path) -> list[Area]:
                 grau=p.get("grau", ""),
                 limiares={k: float(v) for k, v in (p.get("limiares") or {}).items()},
                 geometria=f["geometry"],
+                setor=str(p.get("setor", "")),
+                moradias=int(p["moradias"]) if p.get("moradias") else None,
             )
         )
     ids = [a.id for a in areas]

@@ -75,6 +75,8 @@ GeoJSON com pontos ou polígonos. Propriedades: `id`, `nome`, `cidade`, `grau` (
 
 **As áreas são os setores oficiais de risco a escorregamento** do Instituto Geológico (SEMIL-SP), mapeamento da Região Metropolitana revisado em 2023: 221 setores de risco alto (R3) e muito alto (R4), sendo 109 em São Bernardo do Campo, 76 em Santo André e 36 em Mauá. Cada área traz o código do setor (`setor`, ex.: `SBC/002/002/ESC/R4`) e, quando o mapeamento informa, o número de moradias. Os setores R1 e R2 ficaram de fora para o painel falar de quem mais precisa.
 
+A página de cada área tem a seção **Sobre esta área**: o grau oficial, o código do setor e as moradias contadas. Ela também explica a diferença que mais confunde: o grau (R3, R4) é do terreno e não muda, enquanto o nível do painel muda com a chuva. Uma área R4 em Normal continua sendo de risco.
+
 Os arquivos originais (GeoPackage, um por cidade) estão na pasta pública do Instituto Geológico no Google Drive, em "Anexo D - Arquivos SIG", subpasta "escorregamento". Para refazer a conversão quando sair uma revisão:
 
 ```bash
@@ -87,7 +89,7 @@ O script passa as coordenadas de SIRGAS 2000 / UTM 23S para latitude e longitude
 Com 221 áreas, duas coisas mudaram no painel:
 
 - **A chuva é pedida por quadrado de cerca de 1 km** (0,01°), não por área. O modelo de previsão não distingue menos que isso, então setores vizinhos dividem a mesma série: são 81 pontos em vez de 221, bem dentro do limite gratuito do Open-Meteo mesmo rodando de hora em hora.
-- **Quando mais de 5 áreas mudam de nível na mesma hora**, o Telegram recebe um resumo por cidade e nível ("12 área(s) de Mauá subiram para Alerta"), em vez de dezenas de mensagens seguidas. Na página inicial, as áreas em Atenção ou acima ficam abertas no topo; as outras ficam recolhidas por cidade, e a busca de bairro abre a caixa certa.
+- **Quando mais de 5 áreas mudam de nível na mesma hora**, o Telegram recebe um resumo por cidade e nível ("12 áreas de Mauá subiram para Alerta"), em vez de dezenas de mensagens seguidas. Na página inicial, as áreas em Atenção ou acima ficam abertas no topo; as outras ficam recolhidas por cidade, e a busca de bairro abre a caixa certa.
 
 ### Boatos: `dados/boatos.yml`
 

@@ -206,6 +206,7 @@ padding:12px 16px;border-radius:10px;border-left:14px solid {d["cor"]};backgroun
 Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 <p class="nao-imprimir">Choveu forte? <a href="../sinais.html">Confira os sinais de alerta no seu terreno</a>.</p>
 {secao_apoio(d["lat"], d["lon"], apoio) if apoio else ""}
+{sobre_area(d)}
 {compartilhar}
 {_historico_html(eventos or [])}
 <p class="nao-imprimir">Siga só este bairro num leitor de RSS: <a href="../alertas-{slug}.xml">alertas-{slug}.xml</a></p>
@@ -213,6 +214,42 @@ Alertas oficiais por SMS: envie seu CEP para 40199.</p>
 {cartaz}
 <script>try{{localStorage.setItem("meu-bairro",JSON.stringify({{href:"area/{slug}.html"}}))}}catch(e){{}}</script>
 </main></body></html>"""
+
+
+GRAUS = {
+    "R1": "baixo (R1)",
+    "R2": "médio (R2)",
+    "R3": "alto (R3)",
+    "R4": "muito alto (R4)",
+}
+
+
+def sobre_area(d: dict) -> str:
+    """De onde vem a área e a diferença entre o grau do terreno e o nível de hoje.
+
+    Quem vê "Normal" numa área R4 pode achar que o lugar é seguro; o grau é do terreno e não
+    muda com o tempo, o nível muda com a chuva.
+    """
+    grau = GRAUS.get(d.get("grau", ""))
+    if not grau:
+        return ""
+    partes = [f"Este trecho é de risco {grau} de deslizamento"]
+    if d.get("setor"):
+        partes.append(
+            " no mapeamento oficial do Instituto Geológico de SP (revisão de 2023), "
+            f"setor {escape(d['setor'])}"
+        )
+    texto = "".join(partes) + "."
+    if d.get("moradias"):
+        n = d["moradias"]
+        texto += f" O mapeamento contou {n} moradia{'s' if n != 1 else ''} no setor."
+    return (
+        '<section class="sobre-area"><h2>Sobre esta área</h2>'
+        f"<p>{texto}</p>"
+        "<p>O grau é do terreno e não muda com o tempo. O nível lá em cima muda com a chuva: "
+        "mesmo em Normal, a encosta continua sendo de risco. Obras e novas casas podem mudar o "
+        "risco; a Defesa Civil da cidade tem a palavra final.</p></section>"
+    )
 
 
 def _margem_html(d: dict) -> str:
@@ -349,6 +386,10 @@ def _item_area(d: dict, motivo: bool = True) -> str:
     )
 
 
+def _areas(n: int) -> str:
+    return f"{n} área" if n == 1 else f"{n} áreas"
+
+
 def lista_areas(dados: list[dict]) -> str:
     """Lista da página inicial.
 
@@ -371,7 +412,7 @@ def lista_areas(dados: list[dict]) -> str:
     for cidade in sorted(calmas):
         grupo = calmas[cidade]
         partes.append(
-            f'<details class="cidade-areas"><summary>{escape(cidade)}: {len(grupo)} área(s) em '
+            f'<details class="cidade-areas"><summary>{escape(cidade)}: {_areas(len(grupo))} em '
             f'Normal ou Observação</summary><ul class="areas">'
             + "".join(_item_area(d, motivo=False) for d in grupo)
             + "</ul></details>"
@@ -464,6 +505,9 @@ def montar(
             "motivo": avaliacoes[a.id].motivo,
             "geometria": a.geometria,
             "limiares": a.limiares,
+            "grau": a.grau,
+            "setor": a.setor,
+            "moradias": a.moradias,
         }
         for a in areas
     ]
